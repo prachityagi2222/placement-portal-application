@@ -1,4 +1,6 @@
-from flask import Flask, request, redirect, url_for
+"""TODO: determine how to seprate all this and make them into different files"""
+
+from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__) #creating app
@@ -9,12 +11,17 @@ app.app_context().push() #telling the program that the database
 # app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False determine if i need to add this one
 
 
-#----------------SCHEMA SETUP/TABLES------------------
+#-------------------------------SCHEMA SETUP/TABLES----------------------------
 """TODO:
 2. check the tables form the milestone doc which needs to be created
 4. add the placement table if required.
 5. make a default admin
+add doc strings and comment for each class
+add the comments for each class
+make the passwords hash coded
+learn about migrations
 """
+
 class Admin(db.Model):
     __tablename__ = "admin"
     id = db.Column(db.Integer, primary_key=True, nullable=False)
@@ -22,27 +29,27 @@ class Admin(db.Model):
     
 class Company(db.Model):
     __tablename__ = "company"
-    id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True) #should this id be string or integer
+    id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True) #the ids should be integer
     name = db.Column(db.String, nullable=False) #company name
-    hr = db.Column(db.String, nullable=False, unique=True) #to store hr contact
-    website = db.Column(db.String, nullable=False, unique=True) #company website
-    status = db.Column(db.String, nullable=False) #Approved/Declined
-    password = db.Column(db.String(50), nullable=False) #to store the password
+    hr = db.Column(db.String, nullable=False, unique=True) #to store hr contact, can teh hr contact be nullable?
+    website = db.Column(db.String, nullable=False, unique=True) #company website, cna the website be nullable
+    status = db.Column(db.String, nullable=False) #Approved/Declined 
+    password = db.Column(db.String(50), nullable=False) #store the hashable pasword
 
     #defining relationship between company and drive
     drives = db.relationship("Drive", backref="company", lazy=True)
 
+#TODO: add the fileds for first name and last name
 class Student(db.Model):
     __tablename__ = "student"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True)  
     name = db.Column(db.String, nullable=False)
-    contact = db.Column(db.Integer, nullable=False, unique=True)
+    contact = db.Column(db.String, nullable=False, unique=True)
     password = db.Column(db.String(50), nullable=False) 
 
     #defining relationship with applications one-many
     applications = db.relationship("Application", backref="student", lazy=True)
     
-
 class Drive(db.Model):
     __tablename__ = "drive"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True)
@@ -67,7 +74,109 @@ class Application(db.Model):
 #create database and tables
 with app.app_context():
     db.create_all()
+    if not Admin.query.first(): 
+        current_admin = Admin(id=1, password="12345")
+        db.session.add(current_admin)
+        db.session.commit()
 
 
+#---------------------------ROUTES---------------------------------------------
+#the hoome page, which is the registration and the login page
+"""TODO:
+add code to check the conditions for the password
+if the company name is not unique ask otherwise
+if the entered details are not correct add the code otherwise
+"""
+
+@app.route("/")
+def home_page():
+    return redirect(url_for("login_page"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login_page():
+    if request.method == "GET":
+        return render_template("login_page.html")
+    elif request.method == "POST":
+        id = request.form["id"]
+        password = request.form["password"]
+        role = request.form["role"]
+        #TODO: check the login page for student
+        if role == "student":
+            student = Student.query.filter(Student.id == id).first()
+            if student and student.password == password:
+                return redirect(url_for("student_dashboard"))                
+        elif role == "company":
+            company = Company.query.filter(Company.id == id).first()
+            if company and company.password == password:
+                return redirect(url_for("company_dashboard"))
+        elif role == "admin":
+            admin = Admin.query.filter(Admin.id == id).first()
+            if admin and admin.password == password:
+                return redirect(url_for("admin_dashboard"))
+        print("wrong deatils entered")
+        return redirect(url_for("login_page")) #show using java script or something else that wrong details were entered
+
+@app.route("/register", methods=["GET"])
+def registration_page():
+        return render_template("registration_page.html")
+
+@app.route("/register/company", methods=["POST", "GET"])
+def register_company():
+    if request.method == "GET":
+        return render_template("company_registration.html")
+    elif request.method == "POST":
+        #store the data entered
+        name=request.form["name"]
+        hr = request.form["hr"]
+        website=request.form["website"]
+        password=request.form["password"]
+        new_company = Company(name=name, hr=hr, website=website, status="pending", password=password)
+        db.session.add(new_company)
+        db.session.commit()
+
+        #after registering redirect to the dashboard
+        return redirect(url_for("company_dashboard"))
+
+@app.route("/register/student", methods=["POST", "GET"])
+def register_student():
+    if request.method == "GET":
+        return render_template("student_registration.html")
+    elif request.method == "POST":
+        #store the data entered
+        name = request.form["name"]
+        contact = request.form["contact"]
+        password = request.form["password"]
+
+        new_student = Student(name=name, contact=contact, password=password)
+        db.session.add(new_student)
+        db.session.commit()
+
+        #add the check here
+        return redirect(url_for("student_dashboard"))
+        
+@app.route("/dashboard/student", methods=["POST", "GET"])
+def student_dashboard():
+    if request.method == "GET":
+        return render_template("student_dashboard.html")
+    elif request.method == "POST":
+        #wirte down teh code accordingly here
+        pass
+
+@app.route("/dashboard/company", methods=["POST", "GET"])
+def company_dashboard():
+    if request.method == "GET":
+        return render_template("company_dashboard.html")
+    elif request.method == "POST":
+        #write down the code accordingly here
+        pass
+
+@app.route("/dashboard/admin")
+def admin_dashboard():
+    #for now display the list of students and the companies
+    students = Student.query.all()
+    companies = Company.query.all()
+    return render_template("admin_dashboard.html", companies=companies, students=students)
+
+#------------------handling authentication and role based access---------------------
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)

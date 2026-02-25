@@ -1,0 +1,27 @@
+<!--todo: remove the admin login from here-->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport", content="width=device-width, initial-scale=1.0">
+        <title>Login Page</title>
+    </head>
+    <body>
+        <h1>Login</h1>
+        <form action="{{ url_for('login_page')}}" method="post" id="login-page">
+            <label>id:
+                <input type="text" name="id" required />
+            </label><br>
+            <label>Password:
+                <input type="password" name="password" required/>
+            </label><br>
+            Login as:
+            <label><input type="radio" name="role" value="student" required>Student</label>
+            <label><input type="radio" name="role" value="company"/>Company</label>
+            <label><input type="radio" name="role" value="admin"/>Admin</label>
+            <br>
+            Not registered? <a href="{{ url_for('registration_page')}}">Register here</a><br>
+            <input type="submit"/>
+        </form>
+    </body>
+</html>

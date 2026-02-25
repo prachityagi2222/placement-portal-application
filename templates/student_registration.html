@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="veiwport" content="device=device-width, initial-scale=1.0">
+        <title>Student Registration</title>
+    </head>
+    <body>
+        <h1>Register Yourself</h1>
+        <form action="{{ url_for('register_student')}}" method="POST" id="student-registration-form">
+            <label>
+                Name: <input type="text" name="name" required/>
+            </label><br>
+            <label>
+                Contact: <input type="text" name="contact" required/>
+            </label><br>
+            <label>
+                Password: <input type="password" name="password" required/>
+            </label><br>
+            <input type="submit" value="Go"><br>
+        </form>
+
+
+    </body>
+</html>

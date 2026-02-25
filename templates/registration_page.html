@@ -1,0 +1,20 @@
+<!--TODO:
+add they stying 
+aslo the javascript code to check the conditions for a password
+instead of making it a form, make buttons and redirect them to the required page-->
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, width=1.0">
+        <title>Register</title>
+    </head>
+    <body>
+        <h1>How do u want to register as</h1>
+        <a href="{{ url_for('register_student') }}" class="btn">Student</a><br>
+        <a href="{{ url_for('register_company') }} " class="btn">Company</a><br>
+        Already have an account? <a href="{{ url_for('login_page')}}">Login</a>
+        </form>
+    </body>
+</html>
