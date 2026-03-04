@@ -1,7 +1,12 @@
+"""admin id: 1
+admin password: 12345
+all passwords for now: 12345
+route: /details to check for the details during testing"""
 """TODO: determine how to seprate all this and make them into different files"""
 
 from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 app = Flask(__name__) #creating app
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite3" #points to the database file
@@ -9,6 +14,7 @@ db = SQLAlchemy() #creating the oject of database
 db.init_app(app) #linking the app to the program
 app.app_context().push() #telling the program that the database 
 # app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False determine if i need to add this one
+
 
 
 #-------------------------------SCHEMA SETUP/TABLES----------------------------
@@ -33,12 +39,14 @@ class Company(db.Model):
     name = db.Column(db.String, nullable=False) #company name
     hr = db.Column(db.String, nullable=False, unique=True) #to store hr contact, can teh hr contact be nullable?
     website = db.Column(db.String, nullable=False, unique=True) #company website, cna the website be nullable
-    status = db.Column(db.String, nullable=False) #Approved/Declined 
+    status = db.Column(db.String, nullable=False) #Approved/Pending 
     password = db.Column(db.String(50), nullable=False) #store the hashable pasword
 
     #defining relationship between company and drive
     drives = db.relationship("Drive", backref="company", lazy=True)
-
+    #defining relationship between application and company
+    applications = db.relationship("Application", backref="company", lazy=True)
+ 
 #TODO: add the fileds for first name and last name
 class Student(db.Model):
     __tablename__ = "student"
@@ -78,6 +86,26 @@ with app.app_context():
         current_admin = Admin(id=1, password="12345")
         db.session.add(current_admin)
         db.session.commit()
+        # dummy data
+    if not Drive.query.first():
+        drive1 = Drive( company_id=5, title="Auror", criteria="wise", 
+              eligibility="Hogwarts student", status="pending" )
+        # Drive( company_id=2, title="Slytherin Internship", criteria="Ambition, resourcefulness", 
+        #       eligibility="Pure-blood preferred", status="Approved" )
+        # Drive( company_id=3, title="Ravenclaw Research Drive", criteria="Wisdom, creativity", 
+        #       eligibility="High academic record", status="Closed" )
+        drive2 = Drive( company_id=4, title="Professor", criteria="patient", 
+              eligibility="any wizard or witch", status="pending" )
+        db.session.add(drive1)
+        db.session.add(drive2)
+        db.session.commit()
+    #dummy applicatoins
+    if not Application.query.first():
+        app1 = Application(company_id=4, student_id=5, drive_id=2, date=datetime(2026, 3, 4, 16, 30), status="applied")
+        app2 = Application(company_id=5, student_id=6, drive_id=1, date=datetime(2026, 3, 4, 16, 30), status="applied")
+        db.session.add(app1)
+        db.session.add(app2)
+        db.session.commit()
 
 
 #---------------------------ROUTES---------------------------------------------
@@ -86,6 +114,7 @@ with app.app_context():
 add code to check the conditions for the password
 if the company name is not unique ask otherwise
 if the entered details are not correct add the code otherwise
+handle the internal errors like if a contact is not unique then show the error accordingly
 """
 
 @app.route("/")
@@ -153,7 +182,7 @@ def register_student():
 
         #add the check here
         return redirect(url_for("student_dashboard"))
-        
+
 @app.route("/dashboard/student", methods=["POST", "GET"])
 def student_dashboard():
     if request.method == "GET":
@@ -170,12 +199,90 @@ def company_dashboard():
         #write down the code accordingly here
         pass
 
-@app.route("/dashboard/admin")
-def admin_dashboard():
-    #for now display the list of students and the companies
+#for testing purpose only, remove this later on
+@app.route("/details")
+def details_page():
     students = Student.query.all()
     companies = Company.query.all()
-    return render_template("admin_dashboard.html", companies=companies, students=students)
+    drives = Drive.query.all()
+    applications = Application.query.all()
+    return render_template("all_details.html", students=students, companies=companies, drives=drives, applications=applications)
+
+#-----------------ADMIN DASHBOARD----------------
+"""TODO:
+and security, that if the admin is not logged in then these urls cna't be accessed
+"""
+
+@app.route("/dashboard/admin")
+def admin_dashboard():
+    #this displays the stats
+    students = Student.query.count()
+    companies = Company.query.count()
+    drives = Drive.query.count()
+    applications = Application.query.count()
+
+    return render_template("admin_dashboard.html", students=students, companies=companies, 
+                           drives=drives, applications=applications)
+
+@app.route("/admin/companies", methods=['POST', 'GET'])
+def admin_companies():
+    if request.method == 'POST':
+        data = request.get_json()
+        id = data['id']
+        task = data['task']
+        company = Company.query.get(id)
+        
+        if task == 'blacklist':
+            db.session.delete(company)
+            db.session.commit()
+        elif task == 'approve':
+            company.status = 'approved'
+            db.session.commit()
+        else:
+            print("some error occured")
+
+
+    companies = Company.query.all()
+    return render_template("admin_companies.html", companies=companies)
+
+@app.route("/admin/students", methods=['GET', 'POST'])
+def admin_students():
+    if request.method == 'POST':
+        data = request.get_json()
+        id = data['id']
+        student = Student.query.get(id)
+        db.session.delete(student)
+        db.session.commit()
+    students = Student.query.all()
+    return render_template("admin_students.html", students=students)
+
+@app.route("/admin/drives", methods=["POST", "GET"])
+def admin_drives():
+    if request.method == "POST":
+        
+        data = request.get_json()
+        id = data['id']
+        task = data['task']
+        
+        drive = Drive.query.get(id)
+        if task == "mark":
+            drive.status = "completed"
+        elif task == "decline":
+            db.session.delete(drive)
+        elif task == "approve":
+            drive.status = "approved"
+        db.session.commit()
+    
+    drives = Drive.query.all()
+    return render_template("admin_drives.html", drives=drives)
+
+@app.route("/admin/applications")
+def admin_applications():
+    applications = Application.query.all()
+    return render_template("admin_applications.html", applications=applications)
+
+#TODO: create a route for applications
+
 
 #------------------handling authentication and role based access---------------------
 if __name__ == "__main__":

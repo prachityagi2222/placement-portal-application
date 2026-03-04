@@ -1,0 +1,82 @@
+    <!--TODO:
+    -->
+
+    {% extends "admin_base.html" %}
+    {% block content %}
+    <h2>Registered Students</h2>
+    {% if not students %}
+        <p>No student found</p>
+    {% else %}
+
+        <input type="text" id="searchInput" placeholder="Search by name, ID, or contact"/>
+        <hr>
+
+        {% for student in students %}
+        <div class="student-card student-row">
+            <h3 >{{student.name}}</h3>
+            <button class="popup" onclick="openModal({{student.id}})">Blacklist</button>
+            
+            <div class="studentModal" id="student-{{student.id}}" style="display:none">
+                <h2>Do u want to blacklist this student?</h2>
+                <h3 class="student-name">{{student.name}}</h3>
+                <p class="student-id">{{student.id}}</p>
+                <p class="student-contact">{{student.contact}}</p>
+                <button class="blacklist" onclick="blackList()">Blacklist</button>
+                <button class="closepopup" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+        {% endfor %}
+        
+        
+    {% endif %}
+
+    <script>
+        //get elements
+        let student_modal;
+        let student_id;
+        const rows = document.querySelectorAll(".student-row");
+
+        function openModal(id){
+            student_id = id;
+            student_modal = document.getElementById("student-"+id)
+            student_modal.style.display='block';
+        }
+
+        function closeModal(){
+            student_modal.style.display = 'none';
+        }
+
+        function blackList(){
+            console.log(student_id + " deleted");
+            alert(student_id + " deleted");
+            //sending the data to url
+            fetch("{{ url_for('admin_students')}}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({id: student_id})
+            })
+            location.reload(true); //true means to bypass the cache version
+        }
+
+        //implementing search function
+        document.getElementById("searchInput").addEventListener("input", function(e)
+        {
+            const query = e.target.value.trim().toLowerCase();
+            rows.forEach(row=>{
+                const name = row.querySelector("h3").textContent.toLowerCase();
+                const id = row.querySelector(".student-id").textContent;
+                const contact = row.querySelector(".student-contact").textContent;
+
+                if ( name.includes(query) || id.includes(query) || contact.includes(query) ){
+                    row.style.display= "";
+                }
+                else {
+                    row.style.display= "none";
+                }
+            });
+        });
+
+    </script>
+    {% endblock %}

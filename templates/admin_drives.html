@@ -1,0 +1,80 @@
+<!--add drive name in the field-->
+
+{% extends "admin_base.html" %}
+{% block content %}
+<h2>Drives</h2>
+{% if not drives %}
+    <p>No drive found</p>
+{% else %}
+    {% for drive in drives %}
+    <div class="drive">
+        <h3>{{drive.title}}</h3>
+        <button onclick="view({{drive.id}})">view details</button>
+        <div class="details-popup" id="id-{{drive.id}}" style="display:none">
+            <h3>{{drive.title}}</h3>
+            <h3>{{drive.company.name}}</h3>
+            <h4>Job Description</h4>
+            <p>{{drive.criteria}}</p>
+            <p>{{drive.eligibility}}</p>
+            <br>
+            <p>Status: {{drive.status}}</p>
+            {% if drive.status == 'pending' %}
+                <button onclick="approve()">approve</button>
+                <button onclick="decline()">decline</button>
+            {% elif drive.status == 'approved' %}
+                <button onclick="mark()">Mark as completed</button>
+            {% endif %}
+            <br>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+    {% endfor %}
+{% endif %}
+<script>
+    const drives = document.querySelectorAll('.drive');
+    let drive_id;
+    let popup;
+    function view(id){
+        drive_id = id;
+        popup = document.getElementById("id-"+id);
+        popup.style.display = 'block';
+    }
+    
+    function closeModal(){
+        popup.style.display = 'none';
+    }
+    
+    function approve(){
+        console.log(drive_id+"approved");
+        fetch("{{ url_for('admin_drives') }}", {
+            method: 'POST',
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({id: drive_id, task: 'approve'})
+        })
+        alert(drive_id+" approved");
+        location.reload(true);
+    }
+
+    function decline(){
+        console.log(drive_id+' declined');
+        fetch("{{ url_for('admin_drives') }}", {
+            method: 'POST',
+            headers: {"Content-type": "application/json"},
+            body: JSON.stringify({id: drive_id, task: 'decline'})
+        })
+        alert(drive_id+" declined");
+        location.reload(true);
+    }
+
+    function mark(){
+        console.log(drive_id+ ' marked as completed');
+        fetch("{{ url_for('admin_drives') }}",{
+            method: 'POST',
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({id: drive_id, task: 'mark'})
+        })
+        alert(drive_id+ " marked as completed")
+        location.reload(true);
+    }
+</script>
+{% endblock %}

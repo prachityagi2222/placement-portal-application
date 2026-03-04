@@ -1,0 +1,122 @@
+{% extends "admin_base.html" %}
+{% block content %}
+<h2>Registered Companies</h2>
+{% if not companies %}
+    <p>No company found</p>
+{% else %}
+    <!--search box-->
+    <input type="text" id="searchInput" placeholder="Search by name or industry" />
+    <!--filter buttons-->
+    <button onclick="filterCompanies('all')">All</button>
+    <button onclick="filterCompanies('approved')">Registered</button>
+    <button onclick="filterCompanies('pending')">Pending</button>
+
+    {% for company in companies %}
+        <div class="company-row" status="{{company.status}}">
+            <h3 class="name">{{company.name}}</h3>
+            {% if company.status == "approved" %}
+                <button onclick="openModal({{company.id}})" class="blacklist">Blacklist</button>
+            {% elif company.status == "pending" %}
+                <button onclick="openModal({{company.id}})" class="approve">Approve</button>
+                <button onclick="openModal({{company.id}})" class="decline">Decline</button>
+            {% endif %}
+        </div>
+        <div class="company-modal" style="display:none" id="company-{{company.id}}">
+            <h4>Do u want to blacklist {{company.name}}</h4>
+            <p class="id">ID: {{company.id}}</p>
+            <p class="name">Name: {{company.name}}</p>
+            <p class="hr">HR: {{company.hr}}</p>
+            <p class="website">Website: {{company.website}}</p>
+            <p class="status" >Status: {{company.status}} </p>
+            {% if company.status == "approved" %}
+                <button onclick="blacklist()">Blacklist</button>
+            {% elif company.status == "pending" %}
+                <button onclick="approve()" class="approve">Approve</button>
+                <button onclick="decline()" class="decline">Decline</button>
+            {% endif %}
+            <button onclick="closeModal()">Close</button>
+            </div>
+    {% endfor %}
+        
+{% endif %}
+
+
+<script>
+    let company_id;
+    const rows = document.querySelectorAll(".company-row");
+    let modal;
+
+    function openModal(id){
+        company_id = id
+        modal = document.getElementById("company-"+id);
+        modal.style.display = '';
+    }
+    
+    function closeModal(){
+        modal.style.display = 'none';
+    }
+
+    function blacklist(){
+        console.log(company_id + " deleted");
+        alert(company_id + " deleted");
+        fetch("{{ url_for('admin_companies')}}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: company_id, task: "blacklist"})
+        })
+        location.reload(true); 
+    }
+
+    //implementing search function
+    document.getElementById("searchInput").addEventListener("input", function(e){
+        const query = e.target.value.trim().toLowerCase();
+        rows.forEach(row=>{
+            const name = row.querySelector(".name").textContent.toLowerCase();
+            if (name.includes(query)){
+                row.style.display = '';
+            }
+            else{
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    //implementing filter functions
+    function filterCompanies(status){
+    if (status == 'all'){
+        rows.forEach(row => row.style.display = '');
+        return;
+    }        
+    else{
+
+        rows.forEach(row=>{
+            const company_status = row.getAttribute('status');
+            if (company_status == status){
+                row.style.display = '';
+            }
+            else{
+                row.style.display = 'none';
+            }
+        });
+    }
+}
+    
+    function approve(){
+        console.log("approve");
+        //sending data to url
+        fetch("{{ url_for('admin_companies') }}", {
+            method: "POST",
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: company_id, task: "approve"})
+        })
+        alert("approved");
+        location.reload(true);
+    }
+
+    function decline(){
+        console.log("declined");
+        blacklist();
+    }
+
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!--TODO:
+show registered companies
+show regiestered students
+show applications of companies
+show ongoing drives
+show student applications
+-->
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %} Admin {% endblock %}</title>
+    </head>
+    <body>
+        <h1>Admin Dashboard</h1>
+        <nav>
+            <a href="{{ url_for('admin_dashboard') }}">Home</a>
+            <a href="{{ url_for('admin_students') }}">Students</a>
+            <a href="{{ url_for('admin_companies') }}">Companies</a>
+            <a href="{{ url_for('admin_drives') }}">Drives</a>
+            <a href="{{ url_for('admin_applications') }}">Applications</a>
+        </nav>    
+        <main>
+            {% block content %}
+            {% endblock %}
+        </main> 
+    </body>
+</html>

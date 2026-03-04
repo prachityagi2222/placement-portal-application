@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<head>
+</head>
+<body>
+    <h1>Students</h1>
+    {% if not students %}
+        <p>No student found</p>
+    {% else %}
+    <table id="students table" border="2">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Password</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.id }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.contact }}</td>
+                <td>{{ student.password }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    <h2>Companies</h2>
+    {% if not companies %}
+        <p>No company found</p>
+    {% else %}
+    <table id="companies" border="2">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>hr</th>
+                <th>Website</th>
+                <th>status</th>
+                <th>password</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for company in companies %}
+            <tr>
+                <td>{{ company.id }}</td>
+                <td>{{ company.name }}</td>
+                <td>{{ company.hr }}</td>
+                <td>{{ company.website }}</td>
+                <td>{{ company.status }}</td>
+                <td>{{ company.password }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    <h2>Drives</h2>
+    {% if not drives %}
+        <p>No drive found</p>
+    {% else %}
+    <table id="drives" border="2">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Company-d</th>
+                <th>criteria</th>
+                <th>eligiblity</th>
+                <th>status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for drive in drives %}
+            <tr>
+                <td>{{ drive.title }}</td>
+                <td>{{ drive.company.name }}</td>
+                <td>{{ drive.criteria }}</td>
+                <td>{{ drive.eligibility }}</td>
+                <td>{{ drive.status }}</td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+    {% endif %}
+</body>
+</html>
