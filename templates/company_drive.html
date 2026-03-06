@@ -1,0 +1,54 @@
+<!--accessed via drive id
+this page shows the deatils of current drive and all the submited applications
+add option to cancel request
+-->
+{% extends 'company_base.html' %}
+{% block content %}
+<div class="drive-details">
+    <h2>{{ drive.title }}</h2>
+    <p>id: {{ drive.id }}</p>
+    <p>criteria: {{ drive.criteria }}</p>
+    <p>Eligibility: {{ drive.eligibility }}</p>
+    <p>Status: {{ drive.status }}</p>
+    {% if drive.status == 'approved' %}
+        <button onclick="closeDrive('closed')">Close</button>
+    {% elif drive.status == 'closed' %}
+        <button onclick="openDrive('pending')">Reopen</button>
+    {% elif drive.status == 'pending' %}
+        <p>Waiting for approval from admin</p>
+    {% endif %}
+    <a href="{{url_for('company_dashboard', company_id=company.id)}}">Back</a>
+</div>
+    <div class="applications">
+        <h2>Applications</h2>
+        {% for application in drive.applications %} <!--accessing all the appliations for drive-->
+            <a href="{{ url_for('company_application', application_id=application.id, company_id=company.id, drive_id=drive.id)}}" class="btn">
+                <p>{{application.id}} | 
+                {{application.student.id}} | 
+                {{application.student.name}}</p>
+            </a>
+            
+        {% endfor %}
+    </div>
+
+<script>
+    function closeDrive(new_status){
+        fetch("{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}", {
+            method: "POST", 
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({status: new_status})
+        })
+        alert("drive closed");
+        location.reload(true);
+    }
+    function openDrive(new_status){
+        fetch("{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({status: new_status})
+        })
+        alert("request sent");
+        location.reload(true);
+    }
+</script> 
+{% endblock %}

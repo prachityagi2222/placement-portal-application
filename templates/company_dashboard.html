@@ -1,11 +1,16 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Company</title>
-    </head>
-    <body>
-        <h1>Company Dashboard</h1>
-    </body>
-</html>
+<!--todo:
+Update job posting status (Active/Closed).
+add authentication part
+-->
+{% extends 'company_base.html' %}
+{% block content %}
+<h2>Drives</h2>
+<a href="{{ url_for('company_create_drive', company_id=company.id)}}">Create Drive</a>
+<hr>
+{% for drive in company.drives %}
+    <div class="drive">
+        <a href="{{ url_for('company_drive', company_id=company.id, drive_id=drive.id)}}">{{drive.title}}</a> <!--sending the post request from company-->
+    </div>
+    
+{% endfor %}
+{% endblock %}

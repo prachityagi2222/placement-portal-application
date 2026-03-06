@@ -1,0 +1,34 @@
+<!--todo:
+Share acceptance or rejection status(Shortlisted / Selected / Rejected) to applicants.-->
+{% extends 'company_base.html' %}
+{% block content %}
+<div class="student-application">
+    <h2>Student Application</h2>
+    <p>Student Name: {{application.student.name}}</p>
+    <p>Date: {{application.date}}</p>
+    <p>Status: {{application.status}}</p>
+    <select id="status" name="status" onchange="changeStatus()">
+        <option value="applied">Wait</option>
+        <option value="shortlisted">shortlist</option>
+        <option value="selected">select</option>
+        <option value="rejected">rejected</option>
+    </select>
+    {% if application.status == 'shortlisted' %}
+        <button onclick="window.open('{{ application.student.resume }}', '_blank')" >Download Resume</button>
+    {% endif %}
+</div>
+<a href="{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}">Back</a>
+
+<script>
+    function changeStatus(){
+        const status = document.getElementById("status").value;
+        fetch("{{ url_for('company_application', company_id=company.id, drive_id=drive.id, application_id=application.id) }}", {
+            method: "POST",
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({status: status})
+        })
+        alert("changed");
+        location.reload(true);
+    }
+</script>
+{% endblock %}

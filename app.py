@@ -4,7 +4,7 @@ all passwords for now: 12345
 route: /details to check for the details during testing"""
 """TODO: determine how to seprate all this and make them into different files"""
 
-from flask import Flask, request, redirect, url_for, render_template
+from flask import Flask, request, redirect, url_for, render_template, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
@@ -15,13 +15,12 @@ db.init_app(app) #linking the app to the program
 app.app_context().push() #telling the program that the database 
 # app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False determine if i need to add this one
 
-
+app.secret_key = "M@rshm@11ow:)"
 
 #-------------------------------SCHEMA SETUP/TABLES----------------------------
 """TODO:
 2. check the tables form the milestone doc which needs to be created
 4. add the placement table if required.
-5. make a default admin
 add doc strings and comment for each class
 add the comments for each class
 make the passwords hash coded
@@ -54,6 +53,7 @@ class Student(db.Model):
     name = db.Column(db.String, nullable=False)
     contact = db.Column(db.String, nullable=False, unique=True)
     password = db.Column(db.String(50), nullable=False) 
+    resume = db.Column(db.String(200), nullable=True)
 
     #defining relationship with applications one-many
     applications = db.relationship("Application", backref="student", lazy=True)
@@ -66,6 +66,7 @@ class Drive(db.Model):
     criteria = db.Column(db.String, nullable=False)
     eligibility = db.Column(db.String, nullable=False)
     status = db.Column(db.String, nullable=False) #Pending/approved/closed
+    #create another field for job name
 
     #relationship between drive and application one-many
     applications = db.relationship("Application", backref="drive", lazy=True)
@@ -73,9 +74,9 @@ class Drive(db.Model):
 class Application(db.Model):
     __tablename__ = "application"
     id = db.Column(db.Integer, primary_key = True, nullable=False)
-    company_id = db.Column(db.Integer, db.ForeignKey("company.id")) #check the syntax
+    company_id = db.Column(db.Integer, db.ForeignKey("company.id")) 
     student_id = db.Column(db.Integer, db.ForeignKey("student.id")) 
-    drive_id = db.Column(db.Integer, db.ForeignKey("drive.id")) #check the suntax
+    drive_id = db.Column(db.Integer, db.ForeignKey("drive.id")) 
     date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String, nullable=False) #applied/shortlisted/selected/rejected
 
@@ -106,6 +107,27 @@ with app.app_context():
         db.session.add(app1)
         db.session.add(app2)
         db.session.commit()
+    # DUMMY STUDENTS with RESUMES
+if not Student.query.first():
+    # Add resume field to Student model first!
+    students_data = [
+        (5, "Severus Snape", "1005", "12345", "/static/resumes/5.pdf"),
+        (6, "Lord Voldemort", "1006", "12345", "/static/resumes/6.pdf"), 
+        (7, "Draco Malfoy", "1007", "12345", "/static/resumes/7.pdf"),
+        (8, "Rubeus Hagrid", "1008", "12345", "/static/resumes/8.pdf")
+    ]
+    
+    for student_id, name, contact, password, resume in students_data:
+        student = Student(
+            id=student_id,
+            name=name, 
+            contact=contact,
+            password=password,
+            resume=resume  # NEW FIELD
+        )
+        db.session.add(student)
+    
+    db.session.commit()
 
 
 #---------------------------ROUTES---------------------------------------------
@@ -137,7 +159,7 @@ def login_page():
         elif role == "company":
             company = Company.query.filter(Company.id == id).first()
             if company and company.password == password:
-                return redirect(url_for("company_dashboard"))
+                return redirect(url_for("company_dashboard", company_id=id))
         elif role == "admin":
             admin = Admin.query.filter(Admin.id == id).first()
             if admin and admin.password == password:
@@ -164,7 +186,7 @@ def register_company():
         db.session.commit()
 
         #after registering redirect to the dashboard
-        return redirect(url_for("company_dashboard"))
+        return redirect(url_for("company_dashboard", company_id=new_company.id))
 
 @app.route("/register/student", methods=["POST", "GET"])
 def register_student():
@@ -189,14 +211,6 @@ def student_dashboard():
         return render_template("student_dashboard.html")
     elif request.method == "POST":
         #wirte down teh code accordingly here
-        pass
-
-@app.route("/dashboard/company", methods=["POST", "GET"])
-def company_dashboard():
-    if request.method == "GET":
-        return render_template("company_dashboard.html")
-    elif request.method == "POST":
-        #write down the code accordingly here
         pass
 
 #for testing purpose only, remove this later on
@@ -281,9 +295,81 @@ def admin_applications():
     applications = Application.query.all()
     return render_template("admin_applications.html", applications=applications)
 
+#------------------COMPANY DASHBOARD------------------
+#remove post method
+@app.route("/dashboard/company/<int:company_id>", methods=["POST", "GET"])
+def company_dashboard(company_id):
+    company = Company.query.get(company_id)
+    if company is None:
+        return redirect(url_for('login_page')) #try to display some message here
+    
+    if request.method == "GET":
+        return render_template("company_dashboard.html", company=company)
+    elif request.method == "POST":
+        #write down the code accordingly here
+        pass
+
+@app.route("/dashboard/company/create_drive/<int:company_id>", methods=["POST", "GET"])
+def company_create_drive(company_id):
+    company = Company.query.get(company_id)
+    if company is None:
+        return redirect(url_for('login_page')) #try to display some message here
+    
+    if request.method == "GET":
+        return render_template("company_create_drive.html", company=company)
+    elif request.method == "POST":
+        title = request.form["title"]
+        criteria = request.form["criteria"]
+        eligibility = request.form["eligibility"]
+        new_drive = Drive(company_id=company_id, title=title, criteria=criteria, eligibility=eligibility, status="pending")
+        db.session.add(new_drive)
+        db.session.commit()
+
+        flash("Drive created successfully")
+        return redirect(url_for("company_dashboard", company_id=company.id))
+
+@app.route("/dashboard/company/<int:company_id>/drive/<int:drive_id>", methods=["GET", "POST"])
+#can't be space between int: company_id
+def company_drive(company_id, drive_id):
+    company = Company.query.get(company_id)
+    drive = Drive.query.get(drive_id)
+    if company is None:
+        return redirect(url_for('login_page'))
+    if drive is None:
+        return redirect(url_for('company_dashboard', company_id=company_id))
+    
+    if request.method == "GET":
+        return render_template("company_drive.html", company=company, drive=drive)
+    elif request.method == "POST":
+        data = request.get_json()
+        new_status = data['status']
+        drive.status = new_status
+        db.session.commit()
+        return {"message": "update sucessful"}
+    
+@app.route("/dashboard/company/<int:company_id>/drive/<int:drive_id>/application/<int:application_id>", methods=["GET", "POST"])
+def company_application(company_id, drive_id, application_id):
+    company = Company.query.get(company_id)
+    drive = Drive.query.get(drive_id)
+    application = Application.query.get(application_id)
+
+    if company is None:
+        return redirect(url_for('login_page'))
+    elif drive is None:
+        return redirect(url_for('company_dashboard', company_id=company_id))
+    elif application is None:
+        return redirect(url_for('company_drive', company_id=company_id, drive_id=drive_id))
+    
+    if request.method == "GET":
+        return render_template("company_student_application.html", application=application, company=company, drive=drive)
+    elif request.method == "POST":
+        data = request.get_json()
+        new_status = data['status']
+        application.status = new_status
+        db.session.commit()
+        return {"message": "Status updated successfully"}
+
 #TODO: create a route for applications
-
-
 #------------------handling authentication and role based access---------------------
 if __name__ == "__main__":
     app.run(debug=True)

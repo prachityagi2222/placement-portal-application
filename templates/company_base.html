@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Company</title>
+    </head>
+    <body>
+        <h1>Company Dashboard</h1>
+        {% if company.status == 'pending' %}
+            <h2>Waiting for the admin's approval</h2>
+            <h3>Your details</h3>
+            <p>ID: {{company.id}}</p>
+            <p>Name: {{company.name}}</p>
+            <p>Hr: {{company.hr}}</p>
+            <p>Website: {{company.website}}</p>
+            <p>Status: {{company.status}}</p>
+        {% else %}
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main>
+        {% endif %}
+    </body>
+</html>

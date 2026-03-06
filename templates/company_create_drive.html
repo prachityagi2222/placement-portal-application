@@ -1,0 +1,20 @@
+{% extends 'company_base.html' %}
+{% block content %}
+    <h2>New Drive</h2>
+    <form class="drive-data" action="{{ url_for('company_create_drive', company_id=company.id)}}" method="post">
+        <label>
+            Title: <input type="text" name="title" required>
+        </label><br>
+        <label>
+            Criteria: <input type="text" name="criteria" required>
+        </label><br>
+        <label>
+            Eligiblity: <input type="text" name="eligibility" required>
+        </label><br>
+        <label>
+            Status: <input type="text" name="status" value="pending" disabled/>
+        </label><br><br>
+        <input type="submit" value="Create">
+                
+    </form>
+{% endblock %}

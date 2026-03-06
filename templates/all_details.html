@@ -64,7 +64,7 @@
         <thead>
             <tr>
                 <th>Title</th>
-                <th>Company-d</th>
+                <th>Company-id</th>
                 <th>criteria</th>
                 <th>eligiblity</th>
                 <th>status</th>
@@ -74,7 +74,7 @@
             {% for drive in drives %}
             <tr>
                 <td>{{ drive.title }}</td>
-                <td>{{ drive.company.name }}</td>
+                <td>{{ drive.company.id }}</td>
                 <td>{{ drive.criteria }}</td>
                 <td>{{ drive.eligibility }}</td>
                 <td>{{ drive.status }}</td>
