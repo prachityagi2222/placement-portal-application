@@ -19,17 +19,19 @@ add option to cancel request
     {% endif %}
     <a href="{{url_for('company_dashboard', company_id=company.id)}}">Back</a>
 </div>
-    <div class="applications">
-        <h2>Applications</h2>
-        {% for application in drive.applications %} <!--accessing all the appliations for drive-->
-            <a href="{{ url_for('company_application', application_id=application.id, company_id=company.id, drive_id=drive.id)}}" class="btn">
-                <p>{{application.id}} | 
-                {{application.student.id}} | 
-                {{application.student.name}}</p>
-            </a>
-            
-        {% endfor %}
-    </div>
+    {% if drive.status == 'approved' %}
+        <div class="applications">
+            <h2>Applications</h2>
+            {% for application in drive.applications %} <!--accessing all the appliations for drive-->
+                <a href="{{ url_for('company_application', application_id=application.id, company_id=company.id, drive_id=drive.id)}}" class="btn">
+                    <p>{{application.id}} | 
+                    {{application.student.id}} | 
+                    {{application.student.name}}</p>
+                </a>
+                
+            {% endfor %}
+        </div>
+    {% endif %}
 
 <script>
     function closeDrive(new_status){
