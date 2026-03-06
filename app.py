@@ -54,10 +54,11 @@ class Student(db.Model):
     name = db.Column(db.String, nullable=False)
     contact = db.Column(db.String, nullable=False, unique=True)
     password = db.Column(db.String(50), nullable=False) 
+    resume = db.Column(db.String(200), nullable=True)  # Path to resume file
 
     #defining relationship with applications one-many
     applications = db.relationship("Application", backref="student", lazy=True)
-    
+     
 class Drive(db.Model):
     __tablename__ = "drive"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True)
@@ -86,27 +87,49 @@ with app.app_context():
         current_admin = Admin(id=1, password="12345")
         db.session.add(current_admin)
         db.session.commit()
-        # dummy data
-    if not Drive.query.first():
-        drive1 = Drive( company_id=5, title="Auror", criteria="wise", 
-              eligibility="Hogwarts student", status="pending" )
-        # Drive( company_id=2, title="Slytherin Internship", criteria="Ambition, resourcefulness", 
-        #       eligibility="Pure-blood preferred", status="Approved" )
-        # Drive( company_id=3, title="Ravenclaw Research Drive", criteria="Wisdom, creativity", 
-        #       eligibility="High academic record", status="Closed" )
-        drive2 = Drive( company_id=4, title="Professor", criteria="patient", 
-              eligibility="any wizard or witch", status="pending" )
-        db.session.add(drive1)
-        db.session.add(drive2)
-        db.session.commit()
-    #dummy applicatoins
+    # dummy data
     if not Application.query.first():
-        app1 = Application(company_id=4, student_id=5, drive_id=2, date=datetime(2026, 3, 4, 16, 30), status="applied")
-        app2 = Application(company_id=5, student_id=6, drive_id=1, date=datetime(2026, 3, 4, 16, 30), status="applied")
+        app1 = Application(
+        company_id=1,   
+        student_id=1,   
+        drive_id=1,     
+        date=datetime(2026, 3, 1, 10, 0),
+        status="applied"
+        )
+
+        app2 = Application(
+            company_id=1,   
+            student_id=2,   
+            drive_id=2,     
+            date=datetime(2026, 3, 2, 11, 30),
+            status="applied"
+        )
+
+        app3 = Application(
+            company_id=1,  
+            student_id=3,  
+            drive_id=1,    
+            date=datetime(2026, 3, 3, 9, 15),
+            status="applied"
+        )
+
+        app4 = Application(
+            company_id=1,  
+            student_id=4,  
+            drive_id=2,    
+            date=datetime(2026, 3, 4, 14, 20),
+            status="applied"
+        )
         db.session.add(app1)
         db.session.add(app2)
-        db.session.commit()
+        db.session.add(app3)
+        db.session.add(app4)
+    harry = Student.query.get(1)
+    harry.resume = "/static/resumes/1.pdf"
 
+    # Add to session and commit
+    
+    db.session.commit()
 
 #---------------------------ROUTES---------------------------------------------
 #the hoome page, which is the registration and the login page
@@ -137,7 +160,7 @@ def login_page():
         elif role == "company":
             company = Company.query.filter(Company.id == id).first()
             if company and company.password == password:
-                return redirect(url_for("company_dashboard"))
+                return redirect(url_for("company_dashboard", company_id=company.id))
         elif role == "admin":
             admin = Admin.query.filter(Admin.id == id).first()
             if admin and admin.password == password:
@@ -164,7 +187,7 @@ def register_company():
         db.session.commit()
 
         #after registering redirect to the dashboard
-        return redirect(url_for("company_dashboard"))
+        return redirect(url_for("company_dashboard", company_id=new_company.id))
 
 @app.route("/register/student", methods=["POST", "GET"])
 def register_student():
@@ -189,14 +212,6 @@ def student_dashboard():
         return render_template("student_dashboard.html")
     elif request.method == "POST":
         #wirte down teh code accordingly here
-        pass
-
-@app.route("/dashboard/company", methods=["POST", "GET"])
-def company_dashboard():
-    if request.method == "GET":
-        return render_template("company_dashboard.html")
-    elif request.method == "POST":
-        #write down the code accordingly here
         pass
 
 #for testing purpose only, remove this later on
@@ -282,6 +297,85 @@ def admin_applications():
     return render_template("admin_applications.html", applications=applications)
 
 #TODO: create a route for applications
+
+
+#------------------COMPANY DASHBOARD------------------
+#remove post method
+@app.route("/dashboard/company/<int:company_id>", methods=["POST", "GET"])
+def company_dashboard(company_id):
+    company = Company.query.get(company_id)
+    if company is None:
+        return redirect(url_for('login_page')) #try to display some message here
+   
+    if request.method == "GET":
+        return render_template("company_dashboard.html", company=company)
+    elif request.method == "POST":
+        #write down the code accordingly here
+        pass
+
+@app.route("/dashboard/company/create_drive/<int:company_id>", methods=["POST", "GET"])
+def company_create_drive(company_id):
+    company = Company.query.get(company_id)
+    if company is None:
+        return redirect(url_for('login_page')) #try to display some message here
+   
+    if request.method == "GET":
+        return render_template("company_create_drive.html", company=company)
+    elif request.method == "POST":
+        title = request.form["title"]
+        criteria = request.form["criteria"]
+        eligibility = request.form["eligibility"]
+        new_drive = Drive(company_id=company_id, title=title, criteria=criteria, eligibility=eligibility, status="pending")
+        db.session.add(new_drive)
+        db.session.commit()
+
+        return redirect(url_for("company_dashboard", company_id=company.id))
+
+@app.route("/dashboard/company/<int:company_id>/drive/<int:drive_id>", methods=["GET", "POST"])
+#can't be space between int: company_id
+def company_drive(company_id, drive_id):
+    company = Company.query.get(company_id)
+    drive = Drive.query.get(drive_id)
+    if company is None:
+        return redirect(url_for('login_page'))
+    if drive is None:
+        return redirect(url_for('company_dashboard', company_id=company_id))
+   
+    if request.method == "GET":
+        return render_template("company_drive.html", company=company, drive=drive)
+    elif request.method == "POST":
+        data = request.get_json()
+        new_status = data['status']
+        drive.status = new_status
+        db.session.commit()
+        return {"message": "update sucessful"}
+   
+@app.route("/dashboard/company/<int:company_id>/drive/<int:drive_id>/application/<int:application_id>", methods=["GET", "POST"])
+def company_application(company_id, drive_id, application_id):
+    company = Company.query.get(company_id)
+    drive = Drive.query.get(drive_id)
+    application = Application.query.get(application_id)
+
+
+    if company is None:
+        return redirect(url_for('login_page'))
+    elif drive is None:
+        return redirect(url_for('company_dashboard', company_id=company_id))
+    elif application is None:
+        return redirect(url_for('company_drive', company_id=company_id, drive_id=drive_id))
+   
+    if request.method == "GET":
+        return render_template("company_student_application.html", application=application, company=company, drive=drive)
+    elif request.method == "POST":
+        data = request.get_json()
+        new_status = data['status']
+        application.status = new_status
+        db.session.commit()
+        return {"message": "Status updated successfully"}
+
+#TODO: create a route for applications
+
+#----------------------------STUDENT DASHBOARD-----------------------------
 
 
 #------------------handling authentication and role based access---------------------

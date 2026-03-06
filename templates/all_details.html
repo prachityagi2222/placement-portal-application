@@ -13,6 +13,7 @@
                 <th>Name</th>
                 <th>Contact</th>
                 <th>Password</th>
+                <th>resume link</th>
             </tr>
         </thead>
         <tbody>
@@ -22,6 +23,7 @@
                 <td>{{ student.name }}</td>
                 <td>{{ student.contact }}</td>
                 <td>{{ student.password }}</td>
+                <td>{{ student.resume }}</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -63,6 +65,7 @@
     <table id="drives" border="2">
         <thead>
             <tr>
+                <th>Drive id</th>
                 <th>Title</th>
                 <th>Company-d</th>
                 <th>criteria</th>
@@ -73,8 +76,9 @@
         <tbody>
             {% for drive in drives %}
             <tr>
+                <td>{{ drive.id }}</td>
                 <td>{{ drive.title }}</td>
-                <td>{{ drive.company.name }}</td>
+                <td>{{ drive.company.id }}</td>
                 <td>{{ drive.criteria }}</td>
                 <td>{{ drive.eligibility }}</td>
                 <td>{{ drive.status }}</td>

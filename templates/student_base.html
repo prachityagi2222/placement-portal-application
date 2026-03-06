@@ -1,0 +1,27 @@
+<!--todo:
+Register, log in, and update profile (education, skills, resume).
+The registration form should have an option to upload a resume.
+View and Search approved job postings by company, position, or skills.
+Apply for jobs and track application status.
+View applied jobs with application status.
+Receive notifications for application status changes (shortlisted/rejected/accepted).-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student</title>
+</head>
+<body>
+    <!--assuming student is always approved-->
+    <nav>
+        <a href="#">Job Postings</a>
+        <a href="#">Applied Jobs</a>
+        <a href="#">Profile</a>
+    </nav>
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>
