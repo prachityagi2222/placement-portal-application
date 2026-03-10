@@ -1,0 +1,36 @@
+{% extends 'student_base.html' %}
+{% block content %}
+    <h2>Applications</h2>
+    {% if not applications %}
+        <p>No applied jobs</p>
+    {% else %}
+        {% for application in applications %}
+            <div role="button" onclick="window.location.href='{{url_for('student_application', student_id=student.id, application_id=application.id)}}'" style="cursor:pointer;">
+                <h3>{{application.drive.title}}</h3>
+                <p>Status: {{application.status}}</p>
+                <!-- <div id="modal-{{application.id}}" style="display:none">
+                    <p>ID: {{application.id}}</p>
+                    <p>Company: {{application.company.name}}-{{application.company_id}}</p>
+                    <p>Drive: {{application.drive.title}}-{{application.drive_id}}</p>
+                    <p>Applied on: {{application.date}}</p>
+                    <p>Status: {{application.status}}</p>
+                    <p>Drive-status: {{application.drive.status}}</p>
+                </div> -->
+            </div>
+        {% endfor %}
+    {% endif %}
+<!-- <script>
+    let modal;
+    function Modal(id){
+        const application_id = id;
+        modal = document.getElementById("modal-"+id);
+        if (window.getComputedStyle(modal).display === "none"){
+            modal.style.display = "block";
+        }
+        else{
+            modal.style.display = "none";
+        }
+    }
+</script> -->
+
+{% endblock %}

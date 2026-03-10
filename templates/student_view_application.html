@@ -1,0 +1,10 @@
+{% extends 'student_base.html' %}
+{% block content %}
+    <h2>Application</h2>
+    <p><strong>ID:</strong> {{application.id}}</p>
+    <p><strong>Drive:</strong> {{application.drive.title}}-{{application.drive_id}}</p>
+    <p><strong>Company:</strong> {{application.drive.company.name}}-{{application.drive.company_id}}</p>
+    <p><strong>Drive-status:</strong> {{application.drive.status}}</p>
+    <p><strong>Applied on:</strong> {{application.date}}</p>
+    <p><strong>Status:</strong> {{application.status}}</p>
+{% endblock %}

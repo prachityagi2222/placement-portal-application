@@ -2,7 +2,8 @@
 admin password: 12345
 all passwords for now: 12345
 route: /details to check for the details during testing"""
-"""TODO: determine how to seprate all this and make them into different files"""
+"""TODO: determine how to seprate all this and make them into different files
+add job field in drive"""
 
 from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
@@ -17,7 +18,7 @@ app.app_context().push() #telling the program that the database
 
 
 
-#-------------------------------SCHEMA SETUP/TABLES----------------------------
+#--------------------------------------SCHEMA SETUP/TABLES------------------------------------------
 """TODO:
 2. check the tables form the milestone doc which needs to be created
 4. add the placement table if required.
@@ -51,19 +52,26 @@ class Company(db.Model):
 class Student(db.Model):
     __tablename__ = "student"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True)  
-    name = db.Column(db.String, nullable=False)
     contact = db.Column(db.String, nullable=False, unique=True)
     password = db.Column(db.String(50), nullable=False) 
+
+    #profile fields
+    name = db.Column(db.String, nullable=False)
     resume = db.Column(db.String(200), nullable=True)  # Path to resume file
+    education = db.Column(db.String(200))
+    skills = db.Column(db.String(200))
 
     #defining relationship with applications one-many
     applications = db.relationship("Application", backref="student", lazy=True)
+    notifications = db.relationship("Notification", backref="student", lazy=True)
      
 class Drive(db.Model):
     __tablename__ = "drive"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True)
     company_id = db.Column(db.Integer, db.ForeignKey("company.id"), nullable=False)
-    title = db.Column(db.String, nullable=False)
+    title = db.Column(db.String, nullable=False) #this is title of the job
+    #this is the job name
+    job = db.Column(db.String, nullable=False)
     criteria = db.Column(db.String, nullable=False)
     eligibility = db.Column(db.String, nullable=False)
     status = db.Column(db.String, nullable=False) #Pending/approved/closed
@@ -80,6 +88,15 @@ class Application(db.Model):
     date = db.Column(db.DateTime, nullable=False)
     status = db.Column(db.String, nullable=False) #applied/shortlisted/selected/rejected
 
+#[][][][][][][]
+class Notification(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
+    heading = db.Column(db.String(255))
+    message = db.Column(db.String(255))
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    read = db.Column(db.Boolean, default=False)
+
 #create database and tables
 with app.app_context():
     db.create_all()
@@ -88,49 +105,53 @@ with app.app_context():
         db.session.add(current_admin)
         db.session.commit()
     # dummy data
+    if not Student.query.first():
+        students = [
+        Student(name="Harry Potter", contact="+44‑7001‑123456", password="12345"),
+        Student(name="Hermione Granger", contact="+44‑7002‑234567", password="12345"),
+        Student(name="Ron Weasley", contact="+44‑7003‑345678", password="12345"),
+        Student(name="Draco Malfoy", contact="+44‑7004‑456789", password="12345"),
+        Student(name="Neville Longbottom", contact="+44‑7005‑567890", password="12345"),
+        Student(name="Luna Lovegood", contact="+44‑7006‑678901", password="12345")]
+
+        # Add all to session and commit
+        db.session.add_all(students)
+        db.session.commit()
+
+    if not Company.query.first():
+        # Create 4 companies in one-line style
+        c1 = Company(name="Ministry of Magic", hr="hr@ministryofmagic.org", website="www.ministryofmagic.org", status="approved", password="12345")
+        c2 = Company(name="Hogwarts School of Witchcraft and Wizardry", hr="hr@hogwarts.edu.magic", website="www.hogwarts.edu.magic", status="approved", password="12345")
+        c3 = Company(name="Gringotts Wizarding Bank", hr="hr@gringottsbank.magic", website="www.gringottsbank.magic", status="approved", password="12345")
+        c4 = Company(name="Daily Prophet", hr="hr@dailyprophet.news", website="www.dailyprophet.news", status="approved", password="12345")
+
+        # Add all and commit
+        db.session.add_all([c1, c2, c3, c4])
+        db.session.commit()
+
+    if not Drive.query.first():
+        drives = [
+        Drive(company_id=1, title="Auror", job="Dark Wizard Hunter", criteria="wise", eligibility="Hogwarts stu.", status="pending"),
+        Drive(company_id=2, title="Professor", job="Defense Against the Dark Arts", criteria="patient", eligibility="Any wizard", status="pending"),
+        Drive(company_id=3, title="Potion Master", job="Advanced Potion Brewing", criteria="meticulous", eligibility="Potions cert.", status="pending"),
+        Drive(company_id=4, title="Spell Researcher", job="Experimental Magic Studies", criteria="innovative", eligibility="Charms NEWT", status="pending"),
+    ]
+
+        db.session.add_all(drives)
+        db.session.commit()
+
     if not Application.query.first():
-        app1 = Application(
-        company_id=1,   
-        student_id=1,   
-        drive_id=1,     
-        date=datetime(2026, 3, 1, 10, 0),
-        status="applied"
-        )
+        app1 = Application(company_id=1, student_id=1, drive_id=1, date=datetime(2026, 3, 1, 10, 0), status="applied")
+        app2 = Application(company_id=2, student_id=2, drive_id=2, date=datetime(2026, 3, 2, 11, 30), status="applied")
+        app3 = Application(company_id=1, student_id=3, drive_id=1, date=datetime(2026, 3, 3, 9, 15), status="applied")
+        app4 = Application(company_id=2, student_id=4, drive_id=2, date=datetime(2026, 3, 4, 14, 20), status="applied")
 
-        app2 = Application(
-            company_id=1,   
-            student_id=2,   
-            drive_id=2,     
-            date=datetime(2026, 3, 2, 11, 30),
-            status="applied"
-        )
-
-        app3 = Application(
-            company_id=1,  
-            student_id=3,  
-            drive_id=1,    
-            date=datetime(2026, 3, 3, 9, 15),
-            status="applied"
-        )
-
-        app4 = Application(
-            company_id=1,  
-            student_id=4,  
-            drive_id=2,    
-            date=datetime(2026, 3, 4, 14, 20),
-            status="applied"
-        )
         db.session.add(app1)
         db.session.add(app2)
         db.session.add(app3)
         db.session.add(app4)
-    harry = Student.query.get(1)
-    harry.resume = "/static/resumes/1.pdf"
-
-    # Add to session and commit
-    
-    db.session.commit()
-
+        db.session.commit()
+  
 #---------------------------ROUTES---------------------------------------------
 #the hoome page, which is the registration and the login page
 """TODO:
@@ -156,7 +177,7 @@ def login_page():
         if role == "student":
             student = Student.query.filter(Student.id == id).first()
             if student and student.password == password:
-                return redirect(url_for("student_dashboard"))                
+                return redirect(url_for("student_dashboard", student_id=id))                
         elif role == "company":
             company = Company.query.filter(Company.id == id).first()
             if company and company.password == password:
@@ -205,14 +226,6 @@ def register_student():
 
         #add the check here
         return redirect(url_for("student_dashboard"))
-
-@app.route("/dashboard/student", methods=["POST", "GET"])
-def student_dashboard():
-    if request.method == "GET":
-        return render_template("student_dashboard.html")
-    elif request.method == "POST":
-        #wirte down teh code accordingly here
-        pass
 
 #for testing purpose only, remove this later on
 @app.route("/details")
@@ -297,8 +310,6 @@ def admin_applications():
     return render_template("admin_applications.html", applications=applications)
 
 #TODO: create a route for applications
-
-
 #------------------COMPANY DASHBOARD------------------
 #remove post method
 @app.route("/dashboard/company/<int:company_id>", methods=["POST", "GET"])
@@ -369,13 +380,112 @@ def company_application(company_id, drive_id, application_id):
     elif request.method == "POST":
         data = request.get_json()
         new_status = data['status']
+        if application.status != new_status:
+            message = f"Status Update: Your application #{application.id} is now {new_status}"
+            heading = f"{company.name}"
+            notification = Notification(student_id=application.student.id, heading=heading, message=message, timestamp=datetime.now())
+            db.session.add(notification)
+            db.session.commit()
         application.status = new_status
         db.session.commit()
         return {"message": "Status updated successfully"}
 
 #TODO: create a route for applications
-
 #----------------------------STUDENT DASHBOARD-----------------------------
+@app.route("/dashboard/student/<int:student_id>") #this page displays notifcaitoins or maybe stats or something, for now it shows just the dirves
+@app.route("/dashboard/student/<int:student_id>/drives", methods=["POST", "GET"])
+def student_dashboard(student_id):
+    #this displays drives
+    student = Student.query.get(student_id)
+    drives = Drive.query.all()
+
+    if student is None:
+        return redirect(url_for('register_student'))
+    
+    if request.method == "GET":
+        return render_template("student_drives.html", student=student, drives=drives)
+    elif request.method == "POST":
+        #wirte down the code accordingly here
+        pass
+
+@app.route("/dashboard/student/<int:student_id>/applications")
+def student_applications(student_id):
+    student = Student.query.get(student_id)
+    applications = Application.query.filter_by(student_id=student_id).all()
+
+    if student is None:
+        return redirect(url_for('student_login'))
+    
+    if request.method == "GET":
+        return render_template("student_applications.html", student=student, applications=applications)
+    else:
+        pass
+
+@app.route("/dashboard/student/<int:student_id>/application/<int:application_id>", methods=['GET', 'POST'])
+def student_application(student_id, application_id):
+    #to view the application
+    student = Student.query.get(student_id)
+    application = Application.query.get(application_id)
+
+    if not student:
+        return redirect(url_for('login_page'))
+    
+    if request.method == 'GET':
+        return render_template("student_view_application.html", student=student, application=application)
+        
+@app.route("/dashboard/student/<int:student_id>/drive/<int:drive_id>/apply", methods=["GET", "POST"])
+def student_apply(student_id, drive_id):
+    student = Student.query.get(student_id)
+    drive = Drive.query.get(drive_id)
+
+    if not student:
+        return redirect(url_for('login_page'))
+    
+    if request.method == 'GET':
+            return render_template("student_apply.html", student=student, drive=drive)
+    else:
+        applied_at = datetime.now()
+        new_application = Application(student_id=student_id, company_id=drive.company.id, drive_id=drive.id, status='applied', date=applied_at)
+        db.session.add(new_application)
+        db.session.commit()
+
+        return redirect(url_for('student_application', student_id=student_id, application_id=new_application.id))
+
+@app.route("/dashboard/student/<int:student_id>/profile", methods=["GET", "POST"])
+def student_profile(student_id):
+    student = Student.query.get(student_id)
+    
+    if not student:
+        return redirect(url_for('login_page'))
+    
+    if request.method == 'GET':
+        return render_template("student_profile.html", student=student)
+    else:
+        name = request.form["name"]
+        contact = request.form["contact"]
+        password=request.form["password"]
+        education=request.form["education"]
+        resume = request.files["resume"]
+
+        #committing other values
+        student.name=name
+        student.password=password
+        student.contact=contact
+        student.education=education
+        
+        if resume:
+            file_path = f"static/resumes/{student_id}.pdf"
+            resume.save(file_path)
+            student.resume=file_path
+
+        db.session.commit()
+
+@app.route("/dashboard/student/<int:student_id>/notifications")
+def student_notifications(student_id):
+    student = Student.query.get(student_id)
+    notifications = student.notifications
+
+    return render_template("student_notifications.html", student=student, notifications=notifications)
 
 
 #------------------handling authentication and role based access---------------------

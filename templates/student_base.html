@@ -1,10 +1,4 @@
-<!--todo:
-Register, log in, and update profile (education, skills, resume).
-The registration form should have an option to upload a resume.
-View and Search approved job postings by company, position, or skills.
-Apply for jobs and track application status.
-View applied jobs with application status.
-Receive notifications for application status changes (shortlisted/rejected/accepted).-->
+<!--send student always-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,10 +8,15 @@ Receive notifications for application status changes (shortlisted/rejected/accep
 </head>
 <body>
     <!--assuming student is always approved-->
+    <div type="button" onclick="window.location.href='{{ url_for('student_dashboard', student_id=student.id)}}'" style="cursor:pointer;">
+        <h1 >Student Dashboard</h1>
+    </div>
+    <h2>{{student.name}}</h2>
     <nav>
-        <a href="#">Job Postings</a>
-        <a href="#">Applied Jobs</a>
-        <a href="#">Profile</a>
+        <a href="{{ url_for('student_dashboard', student_id=student.id)}}">Job Postings</a>
+        <a href="{{url_for('student_applications', student_id=student.id)}}">Applied Jobs</a>
+        <a href="{{ url_for('student_profile', student_id=student.id)}}">Profile</a>
+        <a href="{{ url_for('student_notifications', student_id=student.id)}}">Notifications</a>
     </nav>
     <main>
         {% block content %}

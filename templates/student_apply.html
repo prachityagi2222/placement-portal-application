@@ -1,0 +1,12 @@
+{% extends 'student_base.html' %}
+{% block content %}
+    <h2>Application</h2>
+    <p><strong> Drive:</strong>{{drive.title}}-{{drive.id}}</p>
+    <p><strong> Job: </strong>{{drive.job}}</p>
+    <p><strong> Company: </strong>{{drive.company.name}}</p>
+    <p><strong> Criteria: </strong>{{drive.criteria}}</p>
+    <p><strong> Eligibility</strong>{{drive.eligibility}}</p>
+    <form action="{{url_for('student_apply', student_id=student.id, drive_id=drive.id)}}" method="POST">
+        <button type="submit">Apply</button>
+    </form>
+{% endblock %}

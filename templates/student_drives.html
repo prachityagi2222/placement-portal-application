@@ -1,0 +1,70 @@
+    <!--default page shows the active drives
+    functionalies of this page:
+    view active drives
+    clicking on drives shows details about it
+    after that we can apply or view applicatoins
+    View and Search approved job postings by company, position, or skills.
+    -->
+{% extends 'student_base.html' %}
+{% block content %}
+
+    <h2>Active drives</h2>
+    <hr>
+    <input type="text" id="inputSearch" placeholder="Search by company, job or skills"/>
+    {% for drive in drives %}
+        {% if drive.status == 'approved' %}
+            <div id="{{drive.id}}" role="button" class="drive" onclick="Modal({{drive.id}})" style="cursor:pointer">
+                <h2>{{drive.title}}--{{drive.id}}</h2>
+                <div id="modal-{{drive.id}}" style="display:none">
+                <!--[][]-->
+                {% set application = student.applications | selectattr("drive_id", "equalto", drive.id) | first %}
+                <p class="company">Company: {{drive.company.name}}</p>
+                <p class="criteria">Criteria: {{drive.criteria}}</p>
+                <p class="eligiblity">Eligibility: {{drive.eligibility}}</p>
+                <p class="status">Status: Active</p>
+                {% if application %}
+                    <button onclick="window.location.href='{{url_for('student_application', student_id=student.id, application_id=application.id)}}'">View Application</button>
+                    {% else %}
+                    <button onclick="window.location.href='{{url_for('student_apply', student_id=student.id, drive_id=drive.id)}}'">Apply</button> 
+                {% endif %}
+            </div>
+            </div>
+            
+        {% endif %}
+    {% endfor %}
+
+<script>
+    const rows = document.querySelectorAll('.drive');
+
+    function Modal(drive_id){
+        const modal = document.getElementById("modal-"+drive_id);
+        if (window.getComputedStyle(modal).display == 'none'){
+            modal.style.display = 'block';
+        }
+        else{
+            modal.style.display = 'none';
+        }
+    }
+
+    //implementing search
+    document.getElementById("inputSearch").addEventListener('input', function(e) {
+        const query = e.target.value.trim().toLowerCase();
+        rows.forEach(row=>{
+            const company = row.querySelector(".company").textContent.toLowerCase();
+            const criteria = row.querySelector(".criteria").textContent.toLowerCase();
+            const eligibility = row.querySelector(".eligiblity").textContent.toLowerCase();
+            if (company.includes(query) || criteria.includes(query) || eligibility.includes(query)) {
+            row.style.display = "block";
+        } else {
+            row.style.display = "none";
+        }
+
+        });
+
+        
+
+    });
+
+    
+</script>
+{% endblock %}

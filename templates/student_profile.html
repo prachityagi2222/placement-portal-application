@@ -1,0 +1,32 @@
+<!--
+id, contact, password, name, resume, education, skill
+-->
+{% extends 'student_base.html' %}
+{% block content %}
+    <h2>Profile</h2>
+    <form id="student-profile" action="{{url_for('student_profile', student_id=student.id)}}" 
+    method="POST" enctype="multipart/form-data">
+        <label>id: {{student.id}}</label>
+        <label><br>
+            Name: <input type="text" name="name" value="{{student.name}}">
+        </label><br>
+        <label>
+            Contact: <input type="text" name="contact" value="{{student.contact}}">
+        </label><br>
+        <label>
+            Password: <input type="password" name="password" value="{{student.password}}">
+        </label><br>
+        <label>
+            Education: <input type="text" name="education" value="{{student.education}}">
+        </label><br>
+        <label>
+            {% if student.resume %}
+                <label>Current resume: 
+                    <a href="{{ url_for('static', filename=student.resume.split('static/')[1])}}" target="_blank">View Resume</a>
+                </label><br>
+            {% endif %}
+            Upload Resume: <input type="file" name="resume" accept=".pdf">
+        </label><br>
+        <input type="submit">
+    </form>
+{% endblock %}
