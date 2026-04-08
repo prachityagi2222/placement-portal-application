@@ -2,8 +2,6 @@
 admin password: 12345
 all passwords for now: 12345
 route: /details to check for the details during testing"""
-"""TODO: determine how to seprate all this and make them into different files
-add job field in drive"""
 
 from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
@@ -15,8 +13,6 @@ db = SQLAlchemy() #creating the oject of database
 db.init_app(app) #linking the app to the program
 app.app_context().push() #telling the program that the database 
 # app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False determine if i need to add this one
-
-
 
 #--------------------------------------SCHEMA SETUP/TABLES------------------------------------------
 """TODO:
@@ -33,15 +29,18 @@ class Admin(db.Model):
     __tablename__ = "admin"
     id = db.Column(db.Integer, primary_key=True, nullable=False)
     password = db.Column(db.String, nullable=False)
-    
+
+#add job field
+#add industry field
 class Company(db.Model):
     __tablename__ = "company"
     id = db.Column(db.Integer, primary_key=True, nullable=False, autoincrement=True) #the ids should be integer
     name = db.Column(db.String, nullable=False) #company name
     hr = db.Column(db.String, nullable=False, unique=True) #to store hr contact, can teh hr contact be nullable?
     website = db.Column(db.String, nullable=False, unique=True) #company website, cna the website be nullable
-    status = db.Column(db.String, nullable=False) #Approved/Pending 
+    status = db.Column(db.String, nullable=False) #Approved/Pending/Declined 
     password = db.Column(db.String(50), nullable=False) #store the hashable pasword
+    industry = db.Column(db.String(50), nullable=True) #resolve teh added field 
 
     #defining relationship between company and drive
     drives = db.relationship("Drive", backref="company", lazy=True)
@@ -58,8 +57,8 @@ class Student(db.Model):
     #profile fields
     name = db.Column(db.String, nullable=False)
     resume = db.Column(db.String(200), nullable=True)  # Path to resume file
-    education = db.Column(db.String(200))
-    skills = db.Column(db.String(200))
+    education = db.Column(db.String(200), nullable=True)
+    skills = db.Column(db.String(200), nullable=True)
 
     #defining relationship with applications one-many
     applications = db.relationship("Application", backref="student", lazy=True)
@@ -71,10 +70,13 @@ class Drive(db.Model):
     company_id = db.Column(db.Integer, db.ForeignKey("company.id"), nullable=False)
     title = db.Column(db.String, nullable=False) #this is title of the job
     #this is the job name
-    job = db.Column(db.String, nullable=False)
+    job = db.Column(db.String) #resolve the job field
     criteria = db.Column(db.String, nullable=False)
     eligibility = db.Column(db.String, nullable=False)
-    status = db.Column(db.String, nullable=False) #Pending/approved/closed
+    salary = db.Column(db.String, nullable=True)
+    details = db.Column(db.String, nullable=True)
+    status = db.Column(db.String, nullable=False) #Pending/approved/closed/declined
+
 
     #relationship between drive and application one-many
     applications = db.relationship("Application", backref="drive", lazy=True)
@@ -89,12 +91,14 @@ class Application(db.Model):
     status = db.Column(db.String, nullable=False) #applied/shortlisted/selected/rejected
 
 #[][][][][][][]
+#implment the read part
 class Notification(db.Model):
+    __tablename__ = "notification"
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'))
     heading = db.Column(db.String(255))
     message = db.Column(db.String(255))
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
+    timestamp = db.Column(db.DateTime, default=datetime) #check this one again
     read = db.Column(db.Boolean, default=False)
 
 #create database and tables
@@ -131,8 +135,8 @@ with app.app_context():
 
     if not Drive.query.first():
         drives = [
-        Drive(company_id=1, title="Auror", job="Dark Wizard Hunter", criteria="wise", eligibility="Hogwarts stu.", status="pending"),
-        Drive(company_id=2, title="Professor", job="Defense Against the Dark Arts", criteria="patient", eligibility="Any wizard", status="pending"),
+        Drive(company_id=1, title="Auror", job="Dark Wizard Hunter", criteria="wise", eligibility="Hogwarts stu.", status="approved"),
+        Drive(company_id=2, title="Professor", job="Defense Against the Dark Arts", criteria="patient", eligibility="Any wizard", status="approved"),
         Drive(company_id=3, title="Potion Master", job="Advanced Potion Brewing", criteria="meticulous", eligibility="Potions cert.", status="pending"),
         Drive(company_id=4, title="Spell Researcher", job="Experimental Magic Studies", criteria="innovative", eligibility="Charms NEWT", status="pending"),
     ]
@@ -203,7 +207,8 @@ def register_company():
         hr = request.form["hr"]
         website=request.form["website"]
         password=request.form["password"]
-        new_company = Company(name=name, hr=hr, website=website, status="pending", password=password)
+        industry=request.form["industry"]
+        new_company = Company(name=name, hr=hr, website=website, status="pending", password=password, industry=industry)
         db.session.add(new_company)
         db.session.commit()
 
@@ -225,7 +230,7 @@ def register_student():
         db.session.commit()
 
         #add the check here
-        return redirect(url_for("student_dashboard"))
+        return redirect(url_for("student_dashboard", student_id = new_student.id))
 
 #for testing purpose only, remove this later on
 @app.route("/details")
@@ -261,7 +266,13 @@ def admin_companies():
         company = Company.query.get(id)
         
         if task == 'blacklist':
-            db.session.delete(company)
+            company.status = "declined"
+            #makring the drives as declined
+            #but if th edrive are declined then the student applicaitons should be refliected other wise as well
+            for drive in company.drives:
+                drive.status = 'declined'
+                for application in drive.applications:
+                        application.status = 'rejected'
             db.session.commit()
         elif task == 'approve':
             company.status = 'approved'
@@ -279,6 +290,8 @@ def admin_students():
         data = request.get_json()
         id = data['id']
         student = Student.query.get(id)
+        for application in student.applications:
+            db.session.delete(application)
         db.session.delete(student)
         db.session.commit()
     students = Student.query.all()
@@ -296,7 +309,9 @@ def admin_drives():
         if task == "mark":
             drive.status = "completed"
         elif task == "decline":
-            db.session.delete(drive)
+            drive.status = 'declined'
+            for application in drive.applications:
+                application.status = 'rejected'
         elif task == "approve":
             drive.status = "approved"
         db.session.commit()
@@ -334,9 +349,12 @@ def company_create_drive(company_id):
         return render_template("company_create_drive.html", company=company)
     elif request.method == "POST":
         title = request.form["title"]
+        job = request.form["job"]
         criteria = request.form["criteria"]
         eligibility = request.form["eligibility"]
-        new_drive = Drive(company_id=company_id, title=title, criteria=criteria, eligibility=eligibility, status="pending")
+        salary = request.form['salary']
+        details = request.form['details']
+        new_drive = Drive(company_id=company_id, title=title, criteria=criteria, eligibility=eligibility, status="pending", job=job)
         db.session.add(new_drive)
         db.session.commit()
 
@@ -486,7 +504,6 @@ def student_notifications(student_id):
     notifications = student.notifications
 
     return render_template("student_notifications.html", student=student, notifications=notifications)
-
 
 #------------------handling authentication and role based access---------------------
 if __name__ == "__main__":

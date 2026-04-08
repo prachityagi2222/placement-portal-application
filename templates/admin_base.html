@@ -11,19 +11,25 @@ show student applications
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %} Admin {% endblock %}</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+
     </head>
     <body>
-        <h1>Admin Dashboard</h1>
-        <nav>
-            <a href="{{ url_for('admin_dashboard') }}">Home</a>
-            <a href="{{ url_for('admin_students') }}">Students</a>
-            <a href="{{ url_for('admin_companies') }}">Companies</a>
-            <a href="{{ url_for('admin_drives') }}">Drives</a>
-            <a href="{{ url_for('admin_applications') }}">Applications</a>
-        </nav>    
-        <main>
-            {% block content %}
-            {% endblock %}
-        </main> 
+        <div class="container py-4">
+            <h1 class="mb-4">Admin Dashboard</h1>
+            <nav class="nav nav-pills bg-success rounded px-3 mb-4">
+                <a class="nav-link text-white" href="{{ url_for('admin_dashboard') }}">Home</a>
+                <a class="nav-link text-white" href="{{ url_for('admin_students') }}">Students</a>
+                <a class="nav-link text-white" href="{{ url_for('admin_companies') }}">Companies</a>
+                <a class="nav-link text-white" href="{{ url_for('admin_drives') }}">Drives</a>
+                <a class="nav-link text-white" href="{{ url_for('admin_applications') }}">Applications</a> 
+            </nav> 
+        
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main> 
+        </div>
     </body>
 </html>

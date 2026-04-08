@@ -1,22 +1,44 @@
-<!--TODO:
-show registered companies
-show regiestered students
-show ongoing drives
-show student applications
+<!--tasks:
+show status: registered companies,  
 
 View and manage all students, companies, job postings and applications (upcoming and past).
 -->
 {% extends 'admin_base.html' %}
 {% block content %}
-<h2>Status</h2>
-<div>
-    <h3>Students</h3>
-    <p>{{students}}</p>
-    <h3>Companies</h3>
-    <p>{{companies}}</p>
-    <h3>Placement drives</h3>
-    <p>{{drives}}</p>
-    <h3>Job Applications</h3>
-    <p>{{ applications }}</p>
+<div class="container d-flex justify-content-center mt-5">
+    <div class="row row-cols-1 row-cols-md-2 g-4" style="max-width: 900px">
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h4 class="card-title mb-3">Registered Students</h5>
+                    <p class="card-text fs-5 fw-semibold">{{students}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h4 class="card-title mb-3">Companies</h4>
+                    <p class="card-text fs-5 fw-semibold">{{companies}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h4 class="card-title mb-3">Drives</h4>
+                    <p class="card-text fs-5 fw-semibold">{{drives}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h4 class="card-title mb-3">Job Applications</h4>
+                    <p class="card-text fs-5 fw-semibold">{{applications}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

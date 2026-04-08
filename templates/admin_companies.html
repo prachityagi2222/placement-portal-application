@@ -1,64 +1,57 @@
 {% extends "admin_base.html" %}
 {% block content %}
-<h2>Registered Companies</h2>
+<h2 class="mb-4">Registered Companies</h2>
 {% if not companies %}
     <p>No company found</p>
 {% else %}
     <!--search box-->
-    <input type="text" id="searchInput" placeholder="Search by name or industry" />
+    <input type="text" id="searchInput" class="form-control" placeholder="Search by name or industry" />
     <!--filter buttons-->
-    <button onclick="filterCompanies('all')">All</button>
-    <button onclick="filterCompanies('approved')">Registered</button>
-    <button onclick="filterCompanies('pending')">Pending</button>
+    <button onclick="filterCompanies('all')" class="btn btn-outline-success btn-sm me-2">All</button>
+    <button onclick="filterCompanies('approved')" class="btn btn-outline-success btn-sm me-2">Registered</button>
+    <button onclick="filterCompanies('pending')" class="btn btn-outline-warning btn-sm">Pending</button>
+    <button onclick="filterCompanies('declined')" class="btn btn-outline-warning btn-sm me-2">Declined</button>
 
     {% for company in companies %}
-        <div class="company-row" status="{{company.status}}">
-            <h3 class="name">{{company.name}}</h3>
-            {% if company.status == "approved" %}
-                <button onclick="openModal({{company.id}})" class="blacklist">Blacklist</button>
-            {% elif company.status == "pending" %}
-                <button onclick="openModal({{company.id}})" class="approve">Approve</button>
-                <button onclick="openModal({{company.id}})" class="decline">Decline</button>
-            {% endif %}
-        </div>
-        <div class="company-modal" style="display:none" id="company-{{company.id}}">
-            <h4>Do u want to blacklist {{company.name}}</h4>
-            <p class="id">ID: {{company.id}}</p>
-            <p class="name">Name: {{company.name}}</p>
-            <p class="hr">HR: {{company.hr}}</p>
-            <p class="website">Website: {{company.website}}</p>
-            <p class="status" >Status: {{company.status}} </p>
-            {% if company.status == "approved" %}
-                <button onclick="blacklist()">Blacklist</button>
-            {% elif company.status == "pending" %}
-                <button onclick="approve()" class="approve">Approve</button>
-                <button onclick="decline()" class="decline">Decline</button>
-            {% endif %}
-            <button onclick="closeModal()">Close</button>
-            </div>
-    {% endfor %}
+        <div class="company-row card p-3 mb-3" status="{{company.status}}" role="button" onclick="Modal({{company.id}})">
+            <h3 class="name mb-0">{{company.name}}</h3>
         
+            <div class="company-modal card p-3 mt-2" style="display:none" id="company-{{company.id}}">
+                <h4>Details</h4>
+                <p class="id">ID: {{company.id}}</p>
+                <p class="name">Name: {{company.name}}</p>
+                <p class="hr">HR: {{company.hr}}</p>
+                <p class="industry">Industry: {{company.industry}}</p>            
+                <p class="website">Website: {{company.website}}</p>
+                <p class="status" >Status: {{company.status}} </p>
+                {% if company.status == "approved" %}
+                    <button onclick="blacklist({{company.id}})" class="btn btn-danger btn-sm">Blacklist</button>
+                {% elif company.status == "pending" %}
+                    <button onclick="approve({{company.id}})" class="btn btn-success btn-sm me-2 approve">Approve</button>
+                    <button onclick="decline({{company.id}})" class="btn btn-danger btn-sm me-2 decline">Decline</button>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
 {% endif %}
 
 
 <script>
-    let company_id;
     const rows = document.querySelectorAll(".company-row");
     let modal;
 
-    function openModal(id){
-        company_id = id
-        modal = document.getElementById("company-"+id);
-        modal.style.display = '';
-    }
-    
-    function closeModal(){
-        modal.style.display = 'none';
+    function Modal(company_id){
+        const modal = document.getElementById('company-'+company_id);
+        if (modal.style.display == 'none' || modal.style.display == ''){
+            modal.style.display = 'block';
+        }
+        else{
+            modal.style.display = 'none';
+        }
     }
 
-    function blacklist(){
+    function blacklist(company_id){
         console.log(company_id + " deleted");
-        alert(company_id + " deleted");
         fetch("{{ url_for('admin_companies')}}", {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
@@ -101,7 +94,7 @@
     }
 }
     
-    function approve(){
+    function approve(company_id){
         console.log("approve");
         //sending data to url
         fetch("{{ url_for('admin_companies') }}", {
@@ -113,9 +106,9 @@
         location.reload(true);
     }
 
-    function decline(){
+    function decline(company_id){
         console.log("declined");
-        blacklist();
+        blacklist(company_id);
     }
 
 </script>

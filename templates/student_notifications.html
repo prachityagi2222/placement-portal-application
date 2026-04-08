@@ -1,11 +1,11 @@
 {% extends 'student_base.html' %}
 {% block content %}
     <h2>Notifications</h2>
+    <hr>
     {% if not notifications %}
         <p>No notifications</p>
     {% else %}
         {% for notification in notifications %}
-            <hr>
             <div onclick="Modal({{notification.id}})" style="cursor:pointer;">
                 {% if not notification.read %}
                     <!--[][][][]-->

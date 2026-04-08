@@ -2,22 +2,23 @@
 Share acceptance or rejection status(Shortlisted / Selected / Rejected) to applicants.-->
 {% extends 'company_base.html' %}
 {% block content %}
-<div class="student-application">
-    <h2>Student Application</h2>
-    <p>Student Name: {{application.student.name}}</p>
-    <p>Date: {{application.date}}</p>
-    <p>Status: {{application.status}}</p>
-    <select id="status" name="status" onchange="changeStatus()">
+<div class="student-application card p-4 mb-4">
+    <h4 class="mb-3">Student Application</h4>
+    <p class="mb-1"><strong>Student:</strong> {{application.student.name}}</p>
+    <p class="mb-1"><strong>Date:</strong> {{application.date}}</p>
+    <p class="mb-3"><strong>Status:</strong> {{application.status}}</p>
+
+    <select id="status" name="status" class="form-select" onchange="changeStatus()">
         <option value="applied">Wait</option>
         <option value="shortlisted">shortlist</option>
         <option value="selected">select</option>
         <option value="rejected">rejected</option>
     </select>
     {% if application.status == 'shortlisted' %}
-        <button onclick="window.open('{{ application.student.resume }}', '_blank')" >Download Resume</button>
+        <button onclick="window.open('{{ application.student.resume }}', '_blank')" class="btn btn-outline-primary btn-sm">Download Resume</button>
     {% endif %}
 </div>
-<a href="{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}">Back</a>
+<a href="{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}" class="btn btn-secondary btn-sm mt-3">Back</a>
 
 <script>
     function changeStatus(){
@@ -27,7 +28,6 @@ Share acceptance or rejection status(Shortlisted / Selected / Rejected) to appli
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({status: status})
         })
-        alert("changed");
         location.reload(true);
     }
 </script>

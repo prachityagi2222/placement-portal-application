@@ -13,35 +13,35 @@ status
     <p>No applications found</p>
 {% else %}
     {% for application in applications %}
-    <div class="application">
-        <strong>{{application.student.name}}</strong>
-        <strong>{{application.drive.title}}</strong>
-        <button onclick="view({{application.id}})">view details</button>
+    <div class="application card mb-3 p-3" role="button" onclick="toggleModal({{application.id}})">
+        <div class="d-flex justify-content-between">
+            <div ><strong>{{application.drive.title}}</strong></div>
+            <div >{{application.student.name}}</div>
+            <div class="text-muted">{{application.status}}</div>
+        </div>
 
-        <div class="details-modal" id="id-{{application.id}}" style="display:none">
-            <p>Student Name: {{application.student.name}}</p>
-            <p>Drive Name: {{application.drive.title}}</p>
-            <p>Company Name: {{application.company.name}}</p>
-            <br>
-            <button onclick="closeModal()">Close</button>
+        <div class="details-modal card p-3 mt-3" id="id-{{application.id}}" style="display:none">
+            <h6 class="mb-2">Application Details</h6>
+            <p class="mb-1"><strong>Student:</strong> {{application.student.name}}</p>
+            <p class="mb-1"><strong>Drive:</strong> {{application.drive.title}}</p>
+            <p class="mb-1"><strong>Company:</strong> {{application.company.name}}</p>
+            <p class="mb-1"><strong>Date:</strong> {{application.date}}</p>
+            <p class="mb-1"><strong>Status:</strong> {{application.status}}</p>
         </div>
     </div>
     {% endfor %}
 {% endif %}
 <script>
     const applications = document.querySelectorAll('.application');
-    let application_id;
     let popup;
-    function view(id){
-        application_id = id;
-        popup = document.getElementById("id-"+id);
-        popup.style.display = 'block';
+    function toggleModal(application_id){
+        const modal = document.getElementById("id-"+application_id);
+        if (modal.style.display == 'none' || modal.style.display == ''){
+            modal.style.display = 'block';
+        }
+        else{
+            modal.style.display = 'none';
+        }
     }
-    
-    function closeModal(){
-        popup.style.display = 'none';
-    }
-    
-
 </script>
 {% endblock %}

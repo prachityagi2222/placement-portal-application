@@ -8,54 +8,51 @@
     <p>No student found</p>
 {% else %}
 
-    <input type="text" id="searchInput" placeholder="Search by name, ID, or contact"/>
+    <input type="text" id="searchInput" class="from-control mb-3" placeholder="Search by name, ID, or contact"/>
     <hr>
 
     {% for student in students %}
-    <div class="student-card student-row">
+    <div class="student-card student-row card p-3 mb-3" role="button" onclick="toggleModal({{student.id}})">
         <h3 >{{student.name}}</h3>
-        <button class="popup" onclick="openModal({{student.id}})">Blacklist</button>
-        
-        <div class="studentModal" id="student-{{student.id}}" style="display:none">
-            <h2>Do u want to blacklist this student?</h2>
-            <h3 class="student-name">{{student.name}}</h3>
-            <p class="student-id">{{student.id}}</p>
-            <p class="student-contact">{{student.contact}}</p>
-            <button class="blacklist" onclick="blackList()">Blacklist</button>
-            <button class="closepopup" onclick="closeModal()">Close</button>
+
+        <div class="studentModal card p-3 mt-3" id="student-{{student.id}}" style="display:none">
+            <h6 class="mb-2">Do u want to blacklist this student?</h6>
+            <p class="mb-1 student-name">{{student.name}}</p>
+            <p class="mb-1 student-id">{{student.id}}</p>
+            <p class="mb-3 student-contact">{{student.contact}}</p>
+            <button class="btn btn-danger btn-sm blacklist" onclick="blackList(event, {{student.id}})">Blacklist</button>
         </div>
     </div>
     {% endfor %}
-    
-    
 {% endif %}
 
 <script>
     //get elements
-    let student_modal;
     let student_id;
     const rows = document.querySelectorAll(".student-row");
 
-    function openModal(id){
-        student_id = id;
+    function toggleModal(id){
         student_modal = document.getElementById("student-"+id)
-        student_modal.style.display='block';
+        if (student_modal.style.display == 'none' || student_modal.style.display == ''){
+            student_modal.style.display = 'block';
+        }
+        else{
+            student_modal.style.display = 'none';
+        }
     }
 
-    function closeModal(){
-        student_modal.style.display = 'none';
-    }
-
-    function blackList(){
-        console.log(student_id + " deleted");
-        alert(student_id + " deleted");
+    async function blackList(event, id){
+        event.stopPropagation();
+        
+        console.log(id + " deleted");
+        alert(id + " deleted");
         //sending the data to url
         fetch("{{ url_for('admin_students')}}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({id: student_id})
+            body: JSON.stringify({id: id})
         })
         location.reload(true); //true means to bypass the cache version
     }

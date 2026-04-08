@@ -1,20 +1,41 @@
 {% extends 'company_base.html' %}
 {% block content %}
-    <h2>New Drive</h2>
+<div class="card p-4 mb-4">
+    <h4 class="mb-3">Create New Drive</h4>
     <form class="drive-data" action="{{ url_for('company_create_drive', company_id=company.id)}}" method="post">
-        <label>
-            Title: <input type="text" name="title" required>
-        </label><br>
-        <label>
-            Criteria: <input type="text" name="criteria" required>
-        </label><br>
-        <label>
-            Eligiblity: <input type="text" name="eligibility" required>
-        </label><br>
-        <label>
-            Status: <input type="text" name="status" value="pending" disabled/>
-        </label><br><br>
-        <input type="submit" value="Create">
+        <div class="mb-4">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" name="title" id="title" required>
+        </div>
+        <div class="mb-4">
+            <label for="job" class="form-label">Job</label>
+            <input type="text" name="job" id="job">
+        </div>
+        <div class="mb-4"> 
+            <label for="criteria" class="form-label">Criteria</label>
+            <input type="text" name="criteria" id="criteria" required>
+        </div>
+        <div class="mb-4">
+            <label for="eligibility" class="form-label">Eligiblity</label>
+            <input type="text" name="eligibility" id="eligibility" required>
+        </div>
+
+        <div class="mb-4">
+            <label for="salary" class="form-label">Salary</label>
+            <input type="text" name="salary" id="salary">
+        </div>
+
+        <div class="mb-4">
+            <label for="details" class="form-label">Details</label>
+            <input type="text" name="details" id="details">
+        </div>
+
+        <div class="mb-4">
+            <label for="status" class="form-label">Status</label>
+            <input type="text" name="status" value="pending" disabled/>
+        </div>
+        <button type="submit" class="btn btn-primary">Create</button>
                 
     </form>
+</div>
 {% endblock %}

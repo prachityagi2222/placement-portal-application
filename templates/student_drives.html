@@ -19,6 +19,8 @@
                 <!--[][]-->
                 {% set application = student.applications | selectattr("drive_id", "equalto", drive.id) | first %}
                 <p class="company">Company: {{drive.company.name}}</p>
+                <p class="industry">Industry: {{drive.company.industry}}</p>
+                <p class="job">Job: {{drive.job}}</p>
                 <p class="criteria">Criteria: {{drive.criteria}}</p>
                 <p class="eligiblity">Eligibility: {{drive.eligibility}}</p>
                 <p class="status">Status: Active</p>
