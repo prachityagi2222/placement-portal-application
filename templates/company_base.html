@@ -9,11 +9,22 @@
     </head>
     <body>
         <div class="container py-4">
-            <h1>Company Dashboard</h1>
+            <h1>{{company.name}}</h1>
             {% if company.status == 'pending' %}
             <div class="card p-3 mb-3">
-                <h2 class="mb-3 text-warning">Waiting for the admin's approval</h2>
+                <h2 class="mb-3 text-success">Waiting for the admin's approval</h2>
                 <h5 class="mb-2">Your details</h5>
+                <p class="mb-1"><strong>ID:</strong> {{company.id}}</p>
+                <p class="mb-1"><strong>Name:</strong> {{company.name}}</p>
+                <p class="mb-1"><strong>HR:</strong> {{company.hr}}</p>
+                <p class="mb-1"><strong>Website:</strong> {{company.website}}</p>
+                <p class="mb-1"><strong>Industry:</strong> {{company.industry}}</p>
+                <p class="mb-0"><strong>Status:</strong> {{company.status}}</p>
+            </div>
+            {% elif company.status == 'declined' %}
+            <div class="card p-3 mb-3">
+                <h2 class="mb-3 text-danger">Your company registration was declined</h2>
+                <h5 class="mb-2">Details</h5>
                 <p class="mb-1"><strong>ID:</strong> {{company.id}}</p>
                 <p class="mb-1"><strong>Name:</strong> {{company.name}}</p>
                 <p class="mb-1"><strong>HR:</strong> {{company.hr}}</p>

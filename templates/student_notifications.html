@@ -1,35 +1,34 @@
 {% extends 'student_base.html' %}
 {% block content %}
-    <h2>Notifications</h2>
+    <h2 class="mb-3">Notifications</h2>
     <hr>
     {% if not notifications %}
-        <p>No notifications</p>
+        <p class="text-muted">No notifications</p>
     {% else %}
         {% for notification in notifications %}
-            <div onclick="Modal({{notification.id}})" style="cursor:pointer;">
+            <div class="card p-3 mb-3" onclick="Modal({{notification.id}})" style="cursor:pointer;">
                 {% if not notification.read %}
-                    <!--[][][][]-->
-                    <p><strong>{{notification.heading}} - {{ notification.timestamp.strftime("%d %B %Y, %I:%M %p") }}</strong></p>
+                    <p class="mb-1"><strong>{{notification.heading}}</strong></p>
+                    <small class="text-muted">{{ notification.timestamp.strftime("%d %B %Y, %I:%M %p") }}</small>
                 {% else %}
-                    <p>{{notification.heading}} - {{ notification.timestamp.strftime("%d %B %Y, %I:%M %p") }}</p>
+                    <p class="mb-1">{{notification.heading}}</p>
+                    <small class="text-muted">{{ notification.timestamp.strftime("%d %B %Y, %I:%M %p") }}</small>
                 {% endif %}
-                <div id="modal-{{notification.id}}" style="display:none">
+                <div id="modal-{{notification.id}}" class="mt-2" style="display:none">
                     <p>{{notification.message}}</p>
                 </div>
             </div>
-            <hr>
         {% endfor %}
     {% endif %}
+
 <script>
     function Modal(id){
         const modal = document.getElementById("modal-"+id);
-        if (window.getComputedStyle(modal).display == 'none'){
+        if (window.getComputedStyle(modal).display === 'none'){
             modal.style.display = 'block';
-        }
-        else{
+        } else {
             modal.style.display = 'none';
         }
     }
-
 </script>
 {% endblock %}

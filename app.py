@@ -1,7 +1,6 @@
 """admin id: 1
 admin password: 12345
-all passwords for now: 12345
-route: /details to check for the details during testing"""
+all passwords for now: 12345"""
 
 from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
@@ -15,16 +14,6 @@ app.app_context().push() #telling the program that the database
 # app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False determine if i need to add this one
 
 #--------------------------------------SCHEMA SETUP/TABLES------------------------------------------
-"""TODO:
-2. check the tables form the milestone doc which needs to be created
-4. add the placement table if required.
-5. make a default admin
-add doc strings and comment for each class
-add the comments for each class
-make the passwords hash coded
-learn about migrations
-"""
-
 class Admin(db.Model):
     __tablename__ = "admin"
     id = db.Column(db.Integer, primary_key=True, nullable=False)
@@ -111,59 +100,104 @@ with app.app_context():
     # dummy data
     if not Student.query.first():
         students = [
-        Student(name="Harry Potter", contact="+44‑7001‑123456", password="12345"),
-        Student(name="Hermione Granger", contact="+44‑7002‑234567", password="12345"),
-        Student(name="Ron Weasley", contact="+44‑7003‑345678", password="12345"),
-        Student(name="Draco Malfoy", contact="+44‑7004‑456789", password="12345"),
-        Student(name="Neville Longbottom", contact="+44‑7005‑567890", password="12345"),
-        Student(name="Luna Lovegood", contact="+44‑7006‑678901", password="12345")]
+            Student(name="Harry Potter", contact="+44‑7001‑123456", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Defense Against the Dark Arts, Leadership", 
+                    resume=None),
+            Student(name="Hermione Granger", contact="+44‑7002‑234567", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Spell Research, Analytical Thinking", 
+                    resume=None),
+            Student(name="Ron Weasley", contact="+44‑7003‑345678", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Teamwork, Tactical Support", 
+                    resume=None),
+            Student(name="Draco Malfoy", contact="+44‑7004‑456789", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Potion Brewing, Strategic Thinking", 
+                    resume=None),
+            Student(name="Neville Longbottom", contact="+44‑7005‑567890", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Herbology, Defensive Magic", 
+                    resume=None),
+            Student(name="Luna Lovegood", contact="+44‑7006‑678901", password="12345",
+                    education="Hogwarts School of Witchcraft and Wizardry", 
+                    skills="Charms, Creative Problem-Solving", 
+                    resume=None)
+        ]
 
-        # Add all to session and commit
+
         db.session.add_all(students)
         db.session.commit()
 
     if not Company.query.first():
-        # Create 4 companies in one-line style
-        c1 = Company(name="Ministry of Magic", hr="hr@ministryofmagic.org", website="www.ministryofmagic.org", status="approved", password="12345")
-        c2 = Company(name="Hogwarts School of Witchcraft and Wizardry", hr="hr@hogwarts.edu.magic", website="www.hogwarts.edu.magic", status="approved", password="12345")
-        c3 = Company(name="Gringotts Wizarding Bank", hr="hr@gringottsbank.magic", website="www.gringottsbank.magic", status="approved", password="12345")
-        c4 = Company(name="Daily Prophet", hr="hr@dailyprophet.news", website="www.dailyprophet.news", status="approved", password="12345")
+        c1 = Company(
+            name="Ministry of Magic",
+            hr="hr@ministryofmagic.org",
+            website="www.ministryofmagic.org",
+            status="approved",
+            password="12345",
+            industry="Government"
+        )
+        c2 = Company(
+            name="Hogwarts School of Witchcraft and Wizardry",
+            hr="hr@hogwarts.edu.magic",
+            website="www.hogwarts.edu.magic",
+            status="approved",
+            password="12345",
+            industry="Education"
+        )
+        c3 = Company(
+            name="Gringotts Wizarding Bank",
+            hr="hr@gringottsbank.magic",
+            website="www.gringottsbank.magic",
+            status="approved",
+            password="12345",
+            industry="Finance"
+        )
+        c4 = Company(
+            name="Daily Prophet",
+            hr="hr@dailyprophet.news",
+            website="www.dailyprophet.news",
+            status="approved",
+            password="12345",
+            industry="Media"
+        )
 
-        # Add all and commit
         db.session.add_all([c1, c2, c3, c4])
         db.session.commit()
 
     if not Drive.query.first():
         drives = [
-        Drive(company_id=1, title="Auror", job="Dark Wizard Hunter", criteria="wise", eligibility="Hogwarts stu.", status="approved"),
-        Drive(company_id=2, title="Professor", job="Defense Against the Dark Arts", criteria="patient", eligibility="Any wizard", status="approved"),
-        Drive(company_id=3, title="Potion Master", job="Advanced Potion Brewing", criteria="meticulous", eligibility="Potions cert.", status="pending"),
-        Drive(company_id=4, title="Spell Researcher", job="Experimental Magic Studies", criteria="innovative", eligibility="Charms NEWT", status="pending"),
-    ]
+            Drive(company_id=1, title="Auror", job="Dark Wizard Hunter",
+                criteria="wise", eligibility="Hogwarts stu.", status="approved"),
+            Drive(company_id=2, title="Professor", job="Defense Against the Dark Arts",
+                criteria="patient", eligibility="Any wizard", status="approved"),
+            Drive(company_id=3, title="Potion Master", job="Advanced Potion Brewing",
+                criteria="meticulous", eligibility="Potions cert.", status="pending"),
+            Drive(company_id=4, title="Spell Researcher", job="Experimental Magic Studies",
+                criteria="innovative", eligibility="Charms NEWT", status="pending"),
+        ]
 
         db.session.add_all(drives)
         db.session.commit()
 
     if not Application.query.first():
-        app1 = Application(company_id=1, student_id=1, drive_id=1, date=datetime(2026, 3, 1, 10, 0), status="applied")
-        app2 = Application(company_id=2, student_id=2, drive_id=2, date=datetime(2026, 3, 2, 11, 30), status="applied")
-        app3 = Application(company_id=1, student_id=3, drive_id=1, date=datetime(2026, 3, 3, 9, 15), status="applied")
-        app4 = Application(company_id=2, student_id=4, drive_id=2, date=datetime(2026, 3, 4, 14, 20), status="applied")
+        # Only approved drives can have applications
+        app1 = Application(company_id=1, student_id=1, drive_id=1,
+                        date=datetime(2026, 3, 1, 10, 0), status="applied")
+        app2 = Application(company_id=2, student_id=2, drive_id=2,
+                        date=datetime(2026, 3, 2, 11, 30), status="applied")
+        app3 = Application(company_id=1, student_id=3, drive_id=1,
+                        date=datetime(2026, 3, 3, 9, 15), status="applied")
+        app4 = Application(company_id=2, student_id=4, drive_id=2,
+                        date=datetime(2026, 3, 4, 14, 20), status="applied")
 
-        db.session.add(app1)
-        db.session.add(app2)
-        db.session.add(app3)
-        db.session.add(app4)
+        db.session.add_all([app1, app2, app3, app4])
         db.session.commit()
   
 #---------------------------ROUTES---------------------------------------------
 #the hoome page, which is the registration and the login page
-"""TODO:
-add code to check the conditions for the password
-if the company name is not unique ask otherwise
-if the entered details are not correct add the code otherwise
-handle the internal errors like if a contact is not unique then show the error accordingly
-"""
 
 @app.route("/")
 def home_page():
@@ -223,10 +257,21 @@ def register_student():
         #store the data entered
         name = request.form["name"]
         contact = request.form["contact"]
-        password = request.form["password"]
+        password=request.form["password"]
+        education=request.form["education"]
+        skills=request.form["skills"]
+        resume = request.files.get("resume")
 
-        new_student = Student(name=name, contact=contact, password=password)
-        db.session.add(new_student)
+        new_student = Student(name=name, contact=contact, password=password, education=education, skills=skills )
+        
+        db.session.add(new_student) 
+        db.session.commit()
+        
+        if resume:
+            file_path = f"static/resumes/{new_student.id}.pdf"
+            resume.save(file_path)
+            new_student.resume=file_path
+
         db.session.commit()
 
         #add the check here
@@ -375,7 +420,7 @@ def company_drive(company_id, drive_id):
     elif request.method == "POST":
         data = request.get_json()
         new_status = data['status']
-        drive.status = new_status
+        drive.status = new_status   
         db.session.commit()
         return {"message": "update sucessful"}
    
@@ -479,17 +524,20 @@ def student_profile(student_id):
     if request.method == 'GET':
         return render_template("student_profile.html", student=student)
     else:
-        name = request.form["name"]
-        contact = request.form["contact"]
-        password=request.form["password"]
-        education=request.form["education"]
-        resume = request.files["resume"]
+        name = request.form.get("name")
+        contact = request.form.get("contact")
+        password = request.form.get("password")
+        education = request.form.get("education")
+        skills = request.form.get("skills")
+
+        resume = request.files.get("resume")
 
         #committing other values
         student.name=name
         student.password=password
         student.contact=contact
         student.education=education
+        student.skills=skills
         
         if resume:
             file_path = f"static/resumes/{student_id}.pdf"
@@ -497,6 +545,7 @@ def student_profile(student_id):
             student.resume=file_path
 
         db.session.commit()
+        return render_template("student_profile.html", student=student)
 
 @app.route("/dashboard/student/<int:student_id>/notifications")
 def student_notifications(student_id):

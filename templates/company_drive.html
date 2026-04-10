@@ -13,9 +13,9 @@ add option to cancel request
     <p class="mb-1"><strong>Eligibility:</strong> {{ drive.eligibility }}</p>
     <p class="mb-3"><strong>Status:</strong> {{ drive.status }}</p>
     {% if drive.status == 'approved' %}
-        <button onclick="closeDrive('closed')" class="btn btn-danger btn-sm me-2">Close</button>
+        <button onclick="closeDrive('closed')" class="btn btn-danger btn-sm ">Close</button>
     {% elif drive.status == 'closed' %}
-        <button onclick="openDrive('pending')" class="btn btn-success btn-sm me-2">Reopen</button>
+        <button onclick="openDrive('pending')" class="btn btn-success btn-sm ">Reopen</button>
     {% elif drive.status == 'pending' %}
         <p>Waiting for approval from admin</p>
     {% endif %}
@@ -29,7 +29,7 @@ add option to cancel request
                     <span><strong>ID:</strong> {{application.id}}</span>
                     <span> {{application.student.name}} ({{application.student.id}})</span>
                     <a href="{{ url_for('company_application', application_id=application.id, company_id=company.id, drive_id=drive.id)}}" 
-                        class="btn btn-outline-primary btn-sm">View</a>
+                        class="btn btn-outline-success btn-sm">View</a>
         </div>
     {% endfor %}
 </div>

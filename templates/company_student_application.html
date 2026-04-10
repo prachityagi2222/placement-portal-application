@@ -9,13 +9,14 @@ Share acceptance or rejection status(Shortlisted / Selected / Rejected) to appli
     <p class="mb-3"><strong>Status:</strong> {{application.status}}</p>
 
     <select id="status" name="status" class="form-select" onchange="changeStatus()">
-        <option value="applied">Wait</option>
+        <option value="applied">applied</option>
         <option value="shortlisted">shortlist</option>
         <option value="selected">select</option>
         <option value="rejected">rejected</option>
     </select>
     {% if application.status == 'shortlisted' %}
-        <button onclick="window.open('{{ application.student.resume }}', '_blank')" class="btn btn-outline-primary btn-sm">Download Resume</button>
+        <a href="{{ url_for('static', filename=application.student.resume.split('static/')[1])}}" target="_blank" class="btn btn-outline-success btn-sm">
+            View Resume</a>
     {% endif %}
 </div>
 <a href="{{url_for('company_drive', company_id=company.id, drive_id=drive.id)}}" class="btn btn-secondary btn-sm mt-3">Back</a>

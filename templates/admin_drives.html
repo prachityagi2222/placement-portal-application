@@ -22,13 +22,14 @@
             <h6 class="mt-2">Job Description</h6>
             <p class="mb-1">{{drive.job}}</p>
             <p class="mb-1"><strong>Criteria: </strong>{{drive.criteria}}</p>
-            <p class="mb-2"><strong>Eligiblity: </strong>{{drive.eligibility}}</p>
+            <p class="mb-2"><strong>Eligibility: </strong>{{drive.eligibility}}</p>
             <p class="mb-3"><strong>Status:</strong>{{drive.status}}</p>
             {% if drive.status == 'pending' %}
                 <button onclick="approve({{drive.id}})" class="btn btn-success btn-sm me-2">approve</button>
                 <button onclick="decline({{drive.id}})" class="btn btn-danger btn-sm ">decline</button>
             {% elif drive.status == 'approved' %}
-                <button onclick="mark({{drive.id}})" class="btn btn-primary btn-sm">Mark as completed</button>
+                <button onclick="mark({{drive.id}})" class="btn btn-outline-success btn-sm">Mark as completed</button>
+
             {% endif %}
         </div>
     </div>

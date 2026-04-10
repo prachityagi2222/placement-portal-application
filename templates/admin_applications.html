@@ -32,8 +32,6 @@ status
     {% endfor %}
 {% endif %}
 <script>
-    const applications = document.querySelectorAll('.application');
-    let popup;
     function toggleModal(application_id){
         const modal = document.getElementById("id-"+application_id);
         if (modal.style.display == 'none' || modal.style.display == ''){
