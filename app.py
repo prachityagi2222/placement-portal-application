@@ -5,6 +5,7 @@ all passwords for now: 12345"""
 from flask import Flask, request, redirect, url_for, render_template
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+import os
 
 app = Flask(__name__) #creating app
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite3" #points to the database file
@@ -556,4 +557,5 @@ def student_notifications(student_id):
 
 #------------------handling authentication and role based access---------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
