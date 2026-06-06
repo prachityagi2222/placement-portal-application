@@ -279,13 +279,13 @@ def register_student():
         return redirect(url_for("student_dashboard", student_id = new_student.id))
 
 #for testing purpose only, remove this later on
-@app.route("/details")
-def details_page():
-    students = Student.query.all()
-    companies = Company.query.all()
-    drives = Drive.query.all()
-    applications = Application.query.all()
-    return render_template("all_details.html", students=students, companies=companies, drives=drives, applications=applications)
+# @app.route("/details")
+# def details_page():
+#     students = Student.query.all()
+#     companies = Company.query.all()
+#     drives = Drive.query.all()
+#     applications = Application.query.all()
+#     return render_template("all_details.html", students=students, companies=companies, drives=drives, applications=applications)
 
 #-----------------ADMIN DASHBOARD----------------
 """TODO:
